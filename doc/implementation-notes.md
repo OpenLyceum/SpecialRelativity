@@ -14,7 +14,7 @@ src/
   i18n/StringManager.ts, strings_{en,es,fr}.json
   preferences/                                   PreferencesModel + PreferencesNode + queryParameters
   common/
-    TimeModel.ts                                 composable clock with play/pause and speed
+    TimeModel.ts                                 template-owned composable clock (configured via TIME_SPEED_MULTIPLIERS)
     SpecialRelativityPanel.ts, *ButtonOptions.ts, *ScreenIcons.ts
     model/
       lorentz.ts                                 PURE kinematics — the heart of the sim
@@ -42,7 +42,7 @@ tests/                  one file per pure module, plus memory-leak
 of plain numbers and `Vector2`s. They import from `scenerystack/dot` and nothing else — no axon, no
 scenery. Everything reactive lives in the model classes that wrap them.
 
-This is what makes the physics testable without SceneryStack, and it is where all 151 unit tests
+This is what makes the physics testable without SceneryStack, and it is where the physics unit tests
 point. It follows `CarnotHeatEngine/src/common/model/carnotCycleGeometry.ts`.
 
 ### Everything animated is a closed form of elapsed time
@@ -178,11 +178,22 @@ Its β is *derived* from the turn's position, not chosen. A trip is specified by
 turn around, and the speed follows. Adding a velocity slider there would create two sources of truth
 for the same number.
 
+### Template `TimeModel` with `TIME_SPEED_MULTIPLIERS`
+
+`src/common/TimeModel.ts` is template-owned (`ownedIfPresent`) and configured through its constructor
+options rather than forked. The four animated screen models pass `TIME_SPEED_MULTIPLIERS`
+(`FAST: 2`, `NORMAL: 1`, `SLOW: 0.25`, defined in `SpecialRelativityConstants.ts`) into
+`new TimeModel({ …, timeSpeedMultipliers: TIME_SPEED_MULTIPLIERS })`; their views forward
+`timer.timeSpeeds` to `TimeControlNode`. `stepForward` / `stepBackward` delegate to `timer.advance()`,
+with step-back clamped so `timer.timeProperty` never drops below `0`.
+
 ### Preferences are passed positionally into each Screen
 
-`main.ts` builds one `SpecialRelativityPreferencesModel` and passes it as the first constructor
-argument to every `Screen`, which forwards it to the `ScreenView`. Matches `CarnotHeatEngine`; the
-template has no such plumbing.
+`main.ts` builds one `SpecialRelativityPreferencesModel` (`showRapidityProperty` from `?showRapidity`,
+`shadeLightConeProperty` from `?shadeLightCone`) and passes it as the first constructor argument to
+all five `Screen`s, which forward it to their `ScreenView`. `?initialBeta` seeds each screen's
+`SpecialRelativityModel` default directly from `specialRelativityQueryParameters`. Matches
+`CarnotHeatEngine`; the template has no such plumbing.
 
 `shadeLightCone` is a *default*, not a live binding: the preference is `lazyLink`ed into the model
 property, so opening the Preferences dialog and changing nothing cannot overwrite a choice already
@@ -216,7 +227,10 @@ PhET convention, so `reset()` covers them and the screen summary can describe th
 ## Disposal conventions
 
 Every `DerivedProperty`, `Multilink`, `PatternStringProperty` and listener created in a constructor is
-disposed in the matching `dispose()` or `disposeEmitter` listener. Two specifics worth knowing:
+disposed in the matching `dispose()` or `disposeEmitter` listener. `tests/memory-leak.test.ts` checks
+every disposable model (`TimeModel`, `SpecialRelativityModel`, `SpacetimeEvent`, and all five screen
+models) via `describeDisposalLeaks` (`tests/helpers/memoryLeak.ts`), along with idempotent
+double-dispose and repeated-cycle checks. Two specifics worth knowing:
 
 - `DraggableMarkerNode` **removes** its drag listeners before disposing them: `hotkeyManager`
   otherwise keeps a reference to the disposed node alive, which `tests/memory-leak.test.ts` catches.
@@ -229,14 +243,19 @@ disposed in the matching `dispose()` or `disposeEmitter` listener. Two specifics
 ## Constants layout
 
 `SpecialRelativityConstants.ts` groups constants into topical `as const` objects (`DIAGRAM`, `EVENT`,
-`LIGHT_CLOCK`, `TWIN`, `DOPPLER`, `FONTS`) rather than listing them flat. Four screens' worth of names
-is more than one flat list keeps legible. This is a documented variation on the fleet convention
-(Baton CONVENTIONS §2 permits it); the file still lives at `src/` root, as required.
+`LIGHT_CLOCK`, `LADDER_BARN`, `TWIN`, `DOPPLER`, `FONTS`, plus `TIME_SPEED_MULTIPLIERS`) rather than
+listing them flat. Five screens' worth of names is more than one flat list keeps legible. This is a
+documented variation on the fleet convention (Baton CONVENTIONS §2 permits it); the file still lives
+at `src/` root, as required.
 
 ## Testing
 
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
 `npm test` runs Vitest over `tests/`, environment `happy-dom`, with `--expose-gc` for the memory-leak
-suite. 151 tests across seven files.
+suite: eight files (`tests/lorentz.test.ts`, `tests/lightClockGeometry.test.ts`,
+`tests/ladderBarnGeometry.test.ts`, `tests/twinJourney.test.ts`, `tests/TwinParadoxModel.test.ts`,
+`tests/dopplerGeometry.test.ts`, `tests/TimeModel.test.ts`, `tests/memory-leak.test.ts`).
 
 The house style is three layers per physics module:
 
@@ -257,4 +276,10 @@ When `simultaneityJump()` was first written with `|x|` instead of the
 signed `x`, the accounting identity still passed (it measures the jump rather than computing it) and
 the closed-form comparison failed — which is exactly the split those two tests exist to produce.
 
-`npm run test:fuzz:quick` runs the Playwright input fuzzer for 10 seconds against a built sim.
+Additional verification suites:
+
+- **Architecture & lint plugins:** `npm run test:architecture` (`tests/architecture.node-test.ts`,
+  `tests/biome-plugins.node-test.ts`) and `npm run check:architecture`.
+- **Soak:** `npm run test:soak` (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts`).
+- **Fuzz:** `npm run test:fuzz` / `test:fuzz:quick` / `test:fuzz:long` (`tests/fuzz/fuzz.spec.ts`;
+  `test:fuzz:quick` runs 10 seconds against a built sim).
