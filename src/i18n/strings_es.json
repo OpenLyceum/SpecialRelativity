@@ -140,6 +140,9 @@
         "mirrorSeparationHelp": "Distancia entre los espejos de ambos relojes, en segundos luz. Un tic dura el doble de este valor.",
         "showTriangle": "Triángulo del recorrido de la luz",
         "showTriangleHelp": "Muestra el triángulo rectángulo cuyos catetos son lo que se desplazó el reloj y lo que cruzó el fotón, y cuya hipotenusa es lo que voló el fotón."
+      },
+      "responses": {
+        "velocityChanged": "El factor de Lorentz gamma vale {{gamma}}; el reloj en movimiento avanza {{gamma}} veces más lento."
       }
     },
     "spacetime": {
@@ -167,6 +170,10 @@
         "boostToSimultaneity": "Cambiar al sistema donde A y B son simultáneos",
         "boostToSimultaneityHelp": "Ajusta la velocidad relativa al valor que hace que ambos sucesos ocurran a la vez, si existe.",
         "showProjections": "Proyecciones de coordenadas"
+      },
+      "responses": {
+        "boostedToB": "Cambiando al sistema del suceso B a {{beta}} veces la velocidad de la luz.",
+        "boostedToSimultaneity": "Cambiando al sistema a {{beta}} veces la velocidad de la luz donde los sucesos A y B son simultáneos."
       }
     },
     "lengthContraction": {
@@ -193,6 +200,11 @@
         "showWorldSheetsHelp": "Mostrar la banda que barren los dos extremos de cada objeto por el espacio-tiempo.",
         "showSlice": "El ahora de este sistema",
         "showSliceHelp": "Mostrar la línea de sucesos que este sistema llama simultáneos, y las dos longitudes medidas a lo largo de ella."
+      },
+      "responses": {
+        "frameChanged": "{{frame}}. Cabe entre las puertas: {{verdict}}. {{slamOrder}}",
+        "jumpedToEntranceSlam": "Reloj situado en el cierre de la puerta de entrada a {{time}} segundos.",
+        "jumpedToExitSlam": "Reloj situado en el cierre de la puerta de salida a {{time}} segundos."
       }
     },
     "twinParadox": {
@@ -211,6 +223,9 @@
         "journeyHelp": "Recorre el viaje. Se mide en segundos del reloj de la Tierra y se detiene en el reencuentro.",
         "showSignals": "Señales luminosas",
         "showSignalsHelp": "Muestra los pulsos de luz que cada gemelo envía al otro una vez por segundo de su propio tiempo."
+      },
+      "responses": {
+        "turnaroundMoved": "Velocidad de ida de {{beta}} veces la velocidad de la luz, gamma {{gamma}}."
       }
     },
     "relativisticDoppler": {

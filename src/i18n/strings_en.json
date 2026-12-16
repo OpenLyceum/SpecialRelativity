@@ -140,6 +140,9 @@
         "mirrorSeparationHelp": "Distance between the mirrors of both clocks, in light-seconds. One tick takes twice this long.",
         "showTriangle": "Light-travel triangle",
         "showTriangleHelp": "Show the right triangle whose legs are how far the clock moved and how far the photon crossed, and whose hypotenuse is how far the photon flew."
+      },
+      "responses": {
+        "velocityChanged": "Lorentz factor gamma is {{gamma}}; moving clock runs slower by {{gamma}}."
       }
     },
     "spacetime": {
@@ -167,6 +170,10 @@
         "boostToSimultaneity": "Boost to the frame where A and B are simultaneous",
         "boostToSimultaneityHelp": "Slide the relative velocity to the value that makes the two events happen at the same time, if one exists.",
         "showProjections": "Coordinate projections"
+      },
+      "responses": {
+        "boostedToB": "Boosting to event B's frame at {{beta}} times the speed of light.",
+        "boostedToSimultaneity": "Boosting to the frame at {{beta}} times the speed of light where events A and B are simultaneous."
       }
     },
     "lengthContraction": {
@@ -193,6 +200,11 @@
         "showWorldSheetsHelp": "Show the band each object's two ends sweep out through spacetime.",
         "showSlice": "This frame's now",
         "showSliceHelp": "Show the line of events this frame calls simultaneous, and the two lengths measured along it."
+      },
+      "responses": {
+        "frameChanged": "{{frame}}. Fits between the doors: {{verdict}}. {{slamOrder}}",
+        "jumpedToEntranceSlam": "Jumped to entrance door slam at {{time}} seconds.",
+        "jumpedToExitSlam": "Jumped to exit door slam at {{time}} seconds."
       }
     },
     "twinParadox": {
@@ -211,6 +223,9 @@
         "journeyHelp": "Scrub through the trip. Measured in seconds on the Earth clock, and stops at the reunion.",
         "showSignals": "Light signals",
         "showSignalsHelp": "Show the light pulses each twin sends the other once per second of their own time."
+      },
+      "responses": {
+        "turnaroundMoved": "Outbound speed {{beta}} times the speed of light, gamma {{gamma}}."
       }
     },
     "relativisticDoppler": {

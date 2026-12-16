@@ -140,6 +140,9 @@
         "mirrorSeparationHelp": "Distance entre les miroirs des deux horloges, en secondes-lumière. Un tic dure le double de cette valeur.",
         "showTriangle": "Triangle du trajet de la lumière",
         "showTriangleHelp": "Afficher le triangle rectangle dont les côtés sont la distance parcourue par l'horloge et celle traversée par le photon, et dont l'hypoténuse est la distance réellement parcourue par le photon."
+      },
+      "responses": {
+        "velocityChanged": "Le facteur de Lorentz gamma vaut {{gamma}} ; l'horloge mobile bat {{gamma}} fois plus lentement."
       }
     },
     "spacetime": {
@@ -167,6 +170,10 @@
         "boostToSimultaneity": "Passer au référentiel où A et B sont simultanés",
         "boostToSimultaneityHelp": "Amener la vitesse relative à la valeur qui rend les deux événements simultanés, s'il en existe une.",
         "showProjections": "Projections des coordonnées"
+      },
+      "responses": {
+        "boostedToB": "Passage au référentiel de l'événement B à {{beta}} fois la vitesse de la lumière.",
+        "boostedToSimultaneity": "Passage au référentiel à {{beta}} fois la vitesse de la lumière où les événements A et B sont simultanés."
       }
     },
     "lengthContraction": {
@@ -193,6 +200,11 @@
         "showWorldSheetsHelp": "Montrer la bande que les deux extrémités de chaque objet balaient dans l'espace-temps.",
         "showSlice": "Le maintenant de ce référentiel",
         "showSliceHelp": "Montrer la ligne des événements que ce référentiel dit simultanés, et les deux longueurs mesurées le long d'elle."
+      },
+      "responses": {
+        "frameChanged": "{{frame}}. Tient entre les portes : {{verdict}}. {{slamOrder}}",
+        "jumpedToEntranceSlam": "Horloge placée à la fermeture de la porte d'entrée à {{time}} secondes.",
+        "jumpedToExitSlam": "Horloge placée à la fermeture de la porte de sortie à {{time}} secondes."
       }
     },
     "twinParadox": {
@@ -211,6 +223,9 @@
         "journeyHelp": "Parcourir le voyage. Mesuré en secondes de l'horloge terrestre, et s'arrête aux retrouvailles.",
         "showSignals": "Signaux lumineux",
         "showSignalsHelp": "Afficher les impulsions lumineuses que chaque jumeau envoie à l'autre une fois par seconde de son propre temps."
+      },
+      "responses": {
+        "turnaroundMoved": "Vitesse à l'aller de {{beta}} fois la vitesse de la lumière, gamma {{gamma}}."
       }
     },
     "relativisticDoppler": {

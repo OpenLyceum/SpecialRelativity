@@ -19,12 +19,14 @@
 
 import { DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
 import { LinePlot } from "scenerystack/bamboo";
-import { Range, Vector2 } from "scenerystack/dot";
+import { Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, HBox, HSeparator, Node, Path, RichText, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
@@ -439,13 +441,27 @@ export class LengthContractionScreenView extends ScreenView {
     const entranceSlamButton = createPushButton(contractionStrings.goToEntranceSlamStringProperty, {
       accessibleName: a11y.controls.goToEntranceSlamStringProperty,
       accessibleHelpText: a11y.controls.goToEntranceSlamHelpStringProperty,
-      listener: () => model.goToSlam("entrance"),
+      listener: () => {
+        model.goToSlam("entrance");
+        entranceSlamButton.addAccessibleContextResponse(
+          StringUtils.fillIn(a11y.responses.jumpedToEntranceSlamStringProperty.value, {
+            time: toFixed(model.sceneTimeProperty.value, 2),
+          }),
+        );
+      },
       maxTextWidth: buttonTextWidth,
     });
     const exitSlamButton = createPushButton(contractionStrings.goToExitSlamStringProperty, {
       accessibleName: a11y.controls.goToExitSlamStringProperty,
       accessibleHelpText: a11y.controls.goToExitSlamHelpStringProperty,
-      listener: () => model.goToSlam("exit"),
+      listener: () => {
+        model.goToSlam("exit");
+        exitSlamButton.addAccessibleContextResponse(
+          StringUtils.fillIn(a11y.responses.jumpedToExitSlamStringProperty.value, {
+            time: toFixed(model.sceneTimeProperty.value, 2),
+          }),
+        );
+      },
       maxTextWidth: buttonTextWidth,
     });
     const slamButtonRow = new HBox({
@@ -541,7 +557,19 @@ export class LengthContractionScreenView extends ScreenView {
       }),
     );
 
+    const frameUtterance = new Utterance();
+    const announceFrame = (): void => {
+      frameUtterance.alert = StringUtils.fillIn(a11y.responses.frameChangedStringProperty.value, {
+        frame: frameHeadingTextProperty.value,
+        verdict: fitsTextProperty.value,
+        slamOrder: slamOrderTextProperty.value,
+      });
+      this.addAccessibleContextResponse(frameUtterance);
+    };
+    model.frameProperty.lazyLink(announceFrame);
+
     this.disposeEmitter.addListener(() => {
+      model.frameProperty.unlink(announceFrame);
       sheetMultilink.dispose();
       sliceMultilink.dispose();
       slamMultilink.dispose();

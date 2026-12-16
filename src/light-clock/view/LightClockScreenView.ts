@@ -13,12 +13,14 @@
  */
 
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import { toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HSeparator, Line, Node, Path, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { BETA_RANGE } from "../../common/model/SpecialRelativityModel.js";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
@@ -355,7 +357,17 @@ export class LightClockScreenView extends ScreenView {
       }),
     );
 
+    const velocityUtterance = new Utterance();
+    const announceVelocity = (): void => {
+      velocityUtterance.alert = StringUtils.fillIn(a11y.responses.velocityChangedStringProperty.value, {
+        gamma: toFixed(model.relativity.gammaProperty.value, 2),
+      });
+      this.addAccessibleContextResponse(velocityUtterance);
+    };
+    model.relativity.betaProperty.lazyLink(announceVelocity);
+
     this.disposeEmitter.addListener(() => {
+      model.relativity.betaProperty.unlink(announceVelocity);
       model.movingClockPositionProperty.unlink(updateMovingClock);
       model.photonTrailProperty.unlink(updateTrail);
       model.lightTriangleProperty.unlink(updateTriangle);

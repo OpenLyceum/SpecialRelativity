@@ -14,11 +14,13 @@
 
 import { DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
 import { LinePlot } from "scenerystack/bamboo";
-import { Range, Vector2 } from "scenerystack/dot";
+import { Range, toFixed, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, HSeparator, Node, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { simultaneityLineThrough } from "../../common/model/lorentz.js";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
@@ -393,7 +395,18 @@ export class TwinParadoxScreenView extends ScreenView {
       }),
     );
 
+    const turnaroundUtterance = new Utterance();
+    const announceTurnaround = (): void => {
+      turnaroundUtterance.alert = StringUtils.fillIn(a11y.responses.turnaroundMovedStringProperty.value, {
+        beta: toFixed(model.outboundBetaProperty.value, 2),
+        gamma: toFixed(model.gammaProperty.value, 2),
+      });
+      this.addAccessibleContextResponse(turnaroundUtterance);
+    };
+    model.turnaround.positionProperty.lazyLink(announceTurnaround);
+
     this.disposeEmitter.addListener(() => {
+      model.turnaround.positionProperty.unlink(announceTurnaround);
       worldlineMultilink.dispose();
       travellerMultilink.dispose();
       signalMultilink.dispose();

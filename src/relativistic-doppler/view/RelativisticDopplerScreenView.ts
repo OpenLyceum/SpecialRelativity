@@ -21,6 +21,7 @@ import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Line, Node, Path, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode, VisibleColor } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { BETA_RANGE } from "../../common/model/SpecialRelativityModel.js";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
@@ -440,7 +441,15 @@ export class RelativisticDopplerScreenView extends ScreenView {
       }),
     );
 
+    const statusUtterance = new Utterance();
+    const announceStatus = (status: string): void => {
+      statusUtterance.alert = status;
+      this.addAccessibleContextResponse(statusUtterance);
+    };
+    statusTextProperty.lazyLink(announceStatus);
+
     this.disposeEmitter.addListener(() => {
+      statusTextProperty.unlink(announceStatus);
       wavefrontMultilink.dispose();
       sourceMultilink.dispose();
       rayMultilink.dispose();

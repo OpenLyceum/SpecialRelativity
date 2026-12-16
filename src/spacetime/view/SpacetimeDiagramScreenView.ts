@@ -16,10 +16,12 @@ import { LinePlot } from "scenerystack/bamboo";
 import { toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, GridBox, HBox, HSeparator, Node, Path, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Animation, Easing } from "scenerystack/twixt";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   axisProjections,
   HyperbolaBranch,
@@ -450,7 +452,15 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       accessibleName: a11y.controls.boostToBStringProperty,
       accessibleHelpText: a11y.controls.boostToBHelpStringProperty,
       enabledProperty: boostEnabledProperty,
-      listener: () => animateBetaTo(model.boostToBProperty.value),
+      listener: () => {
+        const target = model.boostToBProperty.value;
+        if (target !== null) {
+          animateBetaTo(target);
+          boostButton.addAccessibleContextResponse(
+            StringUtils.fillIn(a11y.responses.boostedToBStringProperty.value, { beta: toFixed(target, 2) }),
+          );
+        }
+      },
       maxTextWidth: buttonTextWidth,
     });
 
@@ -462,7 +472,15 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       accessibleName: a11y.controls.boostToSimultaneityStringProperty,
       accessibleHelpText: a11y.controls.boostToSimultaneityHelpStringProperty,
       enabledProperty: simultaneityEnabledProperty,
-      listener: () => animateBetaTo(model.boostToSimultaneityProperty.value),
+      listener: () => {
+        const target = model.boostToSimultaneityProperty.value;
+        if (target !== null) {
+          animateBetaTo(target);
+          simultaneityButton.addAccessibleContextResponse(
+            StringUtils.fillIn(a11y.responses.boostedToSimultaneityStringProperty.value, { beta: toFixed(target, 2) }),
+          );
+        }
+      },
       maxTextWidth: buttonTextWidth,
     });
 
@@ -570,7 +588,15 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       }),
     );
 
+    const orderUtterance = new Utterance();
+    const announceOrder = (): void => {
+      orderUtterance.alert = orderTextProperty.value;
+      this.addAccessibleContextResponse(orderUtterance);
+    };
+    model.eventOrderProperty.lazyLink(announceOrder);
+
     this.disposeEmitter.addListener(() => {
+      model.eventOrderProperty.unlink(announceOrder);
       preferences.shadeLightConeProperty.unlink(applyShadePreference);
       hyperbolaMultilink.dispose();
       simultaneityMultilink.dispose();
