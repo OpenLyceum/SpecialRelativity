@@ -56,9 +56,7 @@ Full convention: [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/bl
 
 ## Compliance carve-outs
 
-- **Grouped constants.** `SpecialRelativityConstants.ts` uses topical `as const` objects rather than a
-  flat list of exports. Four screens' worth of names is more than one flat list keeps legible; Baton
-  CONVENTIONS §2 permits this variation, and the file still lives at `src/` root as required.
+None.
 
 ## Testing
 
