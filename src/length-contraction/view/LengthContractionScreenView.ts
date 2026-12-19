@@ -110,8 +110,8 @@ export class LengthContractionScreenView extends ScreenView {
 
     const strings = StringManager.getInstance();
     const contractionStrings = strings.getLengthContractionStrings();
-    const commonStrings = strings.getCommon();
-    const units = strings.getUnits();
+    const commonStrings = strings.getCommonStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getLengthContractionA11yStrings();
 
     // ── The stage ─────────────────────────────────────────────────────────────

@@ -93,12 +93,12 @@ export class StringManager {
   }
 
   /** Unit patterns ("{{value}} ls", "{{value}} s", …) shared by every readout. */
-  public getUnits() {
+  public getUnitStrings() {
     return stringProperties.units;
   }
 
   /** Labels used on more than one screen: β and γ, frame names, axis titles. */
-  public getCommon() {
+  public getCommonStrings() {
     return stringProperties.common;
   }
 
@@ -150,6 +150,11 @@ export class StringManager {
   /** Accessibility strings for the Relativistic Doppler screen. */
   public getRelativisticDopplerA11yStrings() {
     return stringProperties.a11y.relativisticDoppler;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**
