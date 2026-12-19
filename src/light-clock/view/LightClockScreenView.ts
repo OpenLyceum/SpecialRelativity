@@ -62,8 +62,8 @@ export class LightClockScreenView extends ScreenView {
 
     const strings = StringManager.getInstance();
     const clockStrings = strings.getLightClockStrings();
-    const commonStrings = strings.getCommon();
-    const units = strings.getUnits();
+    const commonStrings = strings.getCommonStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getLightClockA11yStrings();
 
     // ── The resting clock ─────────────────────────────────────────────────────

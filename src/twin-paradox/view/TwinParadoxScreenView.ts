@@ -70,8 +70,8 @@ export class TwinParadoxScreenView extends ScreenView {
 
     const strings = StringManager.getInstance();
     const twinStrings = strings.getTwinParadoxStrings();
-    const commonStrings = strings.getCommon();
-    const units = strings.getUnits();
+    const commonStrings = strings.getCommonStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getTwinParadoxA11yStrings();
 
     // ── The diagram ───────────────────────────────────────────────────────────
