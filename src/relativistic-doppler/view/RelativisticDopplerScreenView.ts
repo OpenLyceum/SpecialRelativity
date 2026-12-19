@@ -77,8 +77,8 @@ export class RelativisticDopplerScreenView extends ScreenView {
 
     const strings = StringManager.getInstance();
     const dopplerStrings = strings.getRelativisticDopplerStrings();
-    const commonStrings = strings.getCommon();
-    const units = strings.getUnits();
+    const commonStrings = strings.getCommonStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getRelativisticDopplerA11yStrings();
 
     const modelViewTransform = ModelViewTransform2.createSinglePointScaleInvertedYMapping(

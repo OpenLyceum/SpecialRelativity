@@ -83,8 +83,8 @@ export class SpacetimeDiagramScreenView extends ScreenView {
 
     const strings = StringManager.getInstance();
     const diagramStrings = strings.getSpacetimeDiagramStrings();
-    const commonStrings = strings.getCommon();
-    const units = strings.getUnits();
+    const commonStrings = strings.getCommonStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getSpacetimeDiagramA11yStrings();
 
     // ── The diagram ───────────────────────────────────────────────────────────
