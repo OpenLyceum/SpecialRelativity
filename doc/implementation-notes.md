@@ -250,8 +250,6 @@ at `src/` root, as required.
 
 ## Testing
 
-Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
-
 `npm test` runs Vitest over `tests/`, environment `happy-dom`, with `--expose-gc` for the memory-leak
 suite: eight files (`tests/lorentz.test.ts`, `tests/lightClockGeometry.test.ts`,
 `tests/ladderBarnGeometry.test.ts`, `tests/twinJourney.test.ts`, `tests/TwinParadoxModel.test.ts`,
@@ -275,11 +273,3 @@ bug in the *photon trail* — see "Position at a rail wrap" above.
 When `simultaneityJump()` was first written with `|x|` instead of the
 signed `x`, the accounting identity still passed (it measures the jump rather than computing it) and
 the closed-form comparison failed — which is exactly the split those two tests exist to produce.
-
-Additional verification suites:
-
-- **Architecture & lint plugins:** `npm run test:architecture` (`tests/architecture.node-test.ts`,
-  `tests/biome-plugins.node-test.ts`) and `npm run check:architecture`.
-- **Soak:** `npm run test:soak` (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts`).
-- **Fuzz:** `npm run test:fuzz` / `test:fuzz:quick` / `test:fuzz:long` (`tests/fuzz/fuzz.spec.ts`;
-  `test:fuzz:quick` runs 10 seconds against a built sim).
