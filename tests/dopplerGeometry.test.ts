@@ -190,10 +190,48 @@ describe("what the observer measures", () => {
   });
 });
 
+/** Asserts the observer is inside every front emitted before the retarded time and outside every later one. */
+const expectObserverBetweenFronts = (time: number, beta: number, observer: Vector2): void => {
+  const emitted = retardedEmissionTime(time, beta, HALF_TRACK, observer);
+  for (const front of wavefrontsAt(time, beta, HALF_TRACK, 1.2, 1000)) {
+    const distance = observer.distance(new Vector2(front.x, 0));
+    const emittedAt = time - front.radius;
+    if (emittedAt < emitted - 1e-9) {
+      expect(distance).toBeLessThan(front.radius);
+    } else if (emittedAt > emitted + 1e-9) {
+      expect(distance).toBeGreaterThan(front.radius);
+    }
+  }
+};
+
 describe("wavefronts", () => {
   it("emits at the requested rate", () => {
-    const fronts = wavefrontsAt(10, 0.5, HALF_TRACK, 1.2, 100);
-    expect(fronts.length).toBe(Math.floor(10 * 1.2) + 1);
+    // Emission indices 6 … 12: those with t − 5 ≤ k/1.2 ≤ t.
+    const fronts = wavefrontsAt(10, 0.5, HALF_TRACK, 1.2, 5);
+    expect(fronts.length).toBe(7);
+    for (let index = 1; index < fronts.length; index++) {
+      expect(fronts[index - 1]!.radius - fronts[index]!.radius).toBeCloseTo(1 / 1.2, 10);
+    }
+  });
+
+  it("includes fronts emitted before t = 0, from before the source reached the track", () => {
+    const fronts = wavefrontsAt(0, 0.6, HALF_TRACK, 1.2, 9);
+    expect(fronts.length).toBe(Math.floor(9 * 1.2) + 1);
+    for (const front of fronts) {
+      expect(front.x).toBeLessThanOrEqual(-HALF_TRACK + 1e-12);
+    }
+  });
+
+  it("agrees with the retarded solve about which front the observer is receiving, even at t = 0", () => {
+    // Independent of the quadratic: the observer must be inside every front
+    // emitted at or before the retarded time and outside every later one.
+    for (const beta of [-0.9, 0.3, 0.6, MAX_BETA]) {
+      for (const observer of OBSERVER_SWEEP) {
+        for (const time of [0, 0.5, 3]) {
+          expectObserverBetweenFronts(time, beta, observer);
+        }
+      }
+    }
   });
 
   it("retires fronts older than the maximum age", () => {

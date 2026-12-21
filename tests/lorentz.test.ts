@@ -144,7 +144,15 @@ describe("causal structure", () => {
   it("uses the tolerance band only when asked", () => {
     const nearlyLightlike = new Vector2(3, 3.02);
     expect(separationOf(Vector2.ZERO, nearlyLightlike)).toBe(Separation.TIMELIKE);
-    expect(separationOf(Vector2.ZERO, nearlyLightlike, 0.4)).toBe(Separation.LIGHTLIKE);
+    expect(separationOf(Vector2.ZERO, nearlyLightlike, 0.1)).toBe(Separation.LIGHTLIKE);
+  });
+
+  it("measures the tolerance band in light-seconds, not in s²", () => {
+    // Close together but well off the cone: an s² band would have called these lightlike.
+    expect(separationOf(Vector2.ZERO, new Vector2(0.5, 0), 0.1)).toBe(Separation.SPACELIKE);
+    expect(separationOf(Vector2.ZERO, new Vector2(0, 0.5), 0.1)).toBe(Separation.TIMELIKE);
+    // Far apart and within the band: an s² band of the same reach would not have.
+    expect(separationOf(new Vector2(-4, -4), new Vector2(4, 4.05), 0.1)).toBe(Separation.LIGHTLIKE);
   });
 
   it("keeps the classification frame-independent", () => {

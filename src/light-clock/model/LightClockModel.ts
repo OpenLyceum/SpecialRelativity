@@ -9,6 +9,11 @@
  * `timer.timeProperty` — through the closed forms in {@link lightClockGeometry}.
  * There is no integration and no per-frame state, so the animation cannot drift
  * and the step-backward button needs no special handling.
+ *
+ * Changing β or the arm length restarts the run from t = 0, as the Doppler screen
+ * does for β. The moving clock's reading is t/γ, which is only its proper time
+ * if it has moved at the current β for the whole run; without the restart, moving
+ * the slider up mid-run would recompute its past and wind its tick count *down*.
  */
 
 import { BooleanProperty, DerivedProperty, NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
@@ -134,6 +139,13 @@ export class LightClockModel implements TModel {
       [this.timer.timeProperty, this.relativity.betaProperty, this.armLengthProperty],
       (time, beta, arm) => lightTriangle(time, beta, arm, LIGHT_CLOCK.TRACK_HALF_LENGTH),
     );
+
+    // A new β or arm length is a new experiment — see the class comment.
+    const restart = (): void => {
+      this.timer.timeProperty.value = 0;
+    };
+    this.relativity.betaProperty.lazyLink(restart);
+    this.armLengthProperty.lazyLink(restart);
   }
 
   public step(dt: number): void {

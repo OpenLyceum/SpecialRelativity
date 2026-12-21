@@ -122,9 +122,13 @@ export class RelativisticDopplerScreenView extends ScreenView {
       stroke: SpecialRelativityColors.eventAColorProperty,
       lineWidth: 2,
     });
+    // Clipped like the wavefronts: early in the fly-by the light arriving now was
+    // emitted before the source reached the track, so the emission point is
+    // off-stage and the ray runs in from the edge.
     const rayLayer = new Node({
       children: [laggedSourceLink, rayPath, laggedSourceMarker],
       visibleProperty: model.showLightRayProperty,
+      clipArea: Shape.bounds(STAGE_BOUNDS),
     });
     this.addChild(rayLayer);
 

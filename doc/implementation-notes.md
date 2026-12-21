@@ -133,7 +133,10 @@ being sliced in half. Pattern borrowed from `CarnotHeatEngine`'s `CycleDiagramNo
 Two classifications are exactly reachable only on a set of measure zero, so a user dragging with a
 mouse would never see them:
 
-- `LIGHTLIKE_TOLERANCE` (0.4 ls²) — the band around s² = 0 that reads as "lightlike";
+- `LIGHTLIKE_TOLERANCE` (0.1 ls) — the band ||Δx| − |Δct|| ≤ tolerance around the light cone that
+  reads as "lightlike". It is in light-seconds, not s², so its width on the diagram does not depend on
+  how far apart the events are; the Spacetime Diagram model derives the order verdict, the
+  "simultaneous" readout and the make-simultaneous button from this one classification;
 - `SIMULTANEITY_TOLERANCE` (0.02 ls) in `SpacetimeDiagramModel` — the band of Δct′ that reads as
   "simultaneous".
 

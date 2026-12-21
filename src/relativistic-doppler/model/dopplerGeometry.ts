@@ -27,8 +27,15 @@ import { Vector2 } from "scenerystack/dot";
 import { bolometricBeaming, dopplerFactor, gammaOf, sanitizeBeta } from "../../common/model/lorentz.js";
 
 /**
- * Where the source begins its fly-by: at the far end of the track, so it starts
- * by approaching. A source that began beside the observer could only ever recede.
+ * Where the source is at t = 0: the far end of the track, so the fly-by starts by
+ * approaching. A source that began beside the observer could only ever recede.
+ *
+ * The source does not come into being there. It has been flying inertially
+ * forever, and t = 0 is only the moment it reaches the visible track. That is what
+ * the retarded solve below assumes — the light reaching the observer at t = 0 left
+ * the source well before then, from off the track — and so {@link wavefrontsAt}
+ * also draws the fronts emitted before t = 0, so the picture and the readouts
+ * describe the same source.
  * @internal Exported for unit tests; not part of the application API.
  */
 export const startPosition = (beta: number, halfTrack: number): number => (beta < 0 ? halfTrack : -halfTrack);
@@ -125,7 +132,8 @@ export type Wavefront = {
  *
  * Derived from the emission schedule rather than accumulated in a list: front k
  * left at t = k/rate from wherever the source was then, and has been expanding at
- * c ever since. Nothing is stored between frames, so nothing can drift, and
+ * c ever since. k runs negative too: the source was emitting before it reached the
+ * track (see {@link startPosition}), so the field is already full at t = 0. Nothing is stored between frames, so nothing can drift, and
  * stepping the clock backwards works without a history buffer.
  */
 export const wavefrontsAt = (
@@ -137,7 +145,7 @@ export const wavefrontsAt = (
 ): Wavefront[] => {
   const fronts: Wavefront[] = [];
   const newest = Math.floor(time * emissionRate);
-  const oldest = Math.max(0, Math.ceil((time - maxAge) * emissionRate));
+  const oldest = Math.ceil((time - maxAge) * emissionRate);
   for (let index = oldest; index <= newest; index++) {
     const emittedAt = index / emissionRate;
     fronts.push({

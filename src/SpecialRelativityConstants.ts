@@ -89,14 +89,15 @@ export const DIAGRAM = {
 } as const;
 
 /**
- * Half-width, in units of s², of the band around zero that reads as "lightlike".
+ * Half-width, in light-seconds, of the band around the light cone that reads as
+ * "lightlike": a pair is lightlike when ||Δx| − |Δct|| is at most this.
  *
  * Exact lightlike separation has measure zero, so a user dragging with a mouse
- * would never once see that classification without a tolerance. At the diagram's
- * ±5 ls scale this band is a fraction of a light-second wide near the cone —
- * narrow enough to stay honest, wide enough to be reachable by hand.
+ * would never once see that classification without a tolerance. The band is in
+ * light-seconds, not s², so it is the same width on the diagram near the origin
+ * and far from it — see `separationOf` in `lorentz.ts`.
  */
-export const LIGHTLIKE_TOLERANCE = 0.4;
+export const LIGHTLIKE_TOLERANCE = 0.1;
 
 /** Draggable spacetime-event markers. */
 export const EVENT = {

@@ -311,9 +311,10 @@ I / I_rest = D⁴
 
 **This is the bolometric-flux convention** — total power per unit area received from a moving point
 source. The exponent depends on what is being measured, and other perfectly correct choices appear in
-the literature: D³ for photon arrival *rate*, and D² for specific intensity per unit frequency (D³
-per unit wavelength). D⁴ is the one that answers "how bright does it look", which is what the screen
-draws.
+the literature: D³ for photon arrival *rate*; D³ for specific intensity per unit frequency (because
+I_ν/ν³ is invariant) and D⁴ once integrated over frequency; and, for the flux density of a source with
+spectrum F_ν ∝ ν^−α, D^(3+α) for a discrete blob but D^(2+α) for a continuous jet. D⁴ is the one that
+answers "how bright does it look", which is what the screen draws.
 
 ## Ranges and defaults
 
@@ -352,8 +353,15 @@ draws.
   seen at relativistic speed.
 - **β is capped at 0.99.** Nothing physical happens at that value; it is where the diagram stops being
   readable.
-- **Changing β restarts the Doppler fly-by.** A source that changed speed mid-flight would not be
-  inertial, and every formula on that screen assumes it is.
+- **Changing β restarts the Doppler fly-by and the light clocks.** A source that changed speed
+  mid-flight would not be inertial, and every formula on that screen assumes it is. On the Light Clock
+  screen the moving clock reads t/γ, which is its proper time only if it has moved at the current β
+  for the whole run; changing β (or the arm length) therefore starts a new run rather than rewriting
+  the clock's past and winding its tick count down.
+- **The Doppler source has always been moving.** t = 0 is when it reaches the visible track, not when
+  it starts to exist, so the light arriving early in the fly-by was emitted off-stage. The screen
+  draws the fronts emitted before t = 0 too, so the wavefronts and the readouts describe the same
+  source.
 
 ## References
 

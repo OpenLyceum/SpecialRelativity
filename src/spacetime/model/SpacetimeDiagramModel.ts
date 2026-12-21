@@ -152,10 +152,21 @@ export class SpacetimeDiagramModel implements TModel {
       (a, b) => separationOf(a, b, LIGHTLIKE_TOLERANCE),
     );
 
+    // The order verdict reads the same classification as the label above it, so
+    // the screen cannot call a pair "lightlike" (order agreed) while showing an
+    // order that flips with β. A pair inside the lightlike band is treated as on
+    // the cone, where every frame agrees with the lab's order; only a spacelike
+    // pair's order is read in the moving frame.
     this.eventOrderProperty = new DerivedProperty(
-      [this.eventAPrimedProperty, this.eventBPrimedProperty],
-      (aPrimed, bPrimed) => {
-        const difference = bPrimed.y - aPrimed.y;
+      [
+        this.separationProperty,
+        this.eventA.positionProperty,
+        this.eventB.positionProperty,
+        this.eventAPrimedProperty,
+        this.eventBPrimedProperty,
+      ],
+      (separation, a, b, aPrimed, bPrimed) => {
+        const difference = separation === SeparationValues.SPACELIKE ? bPrimed.y - aPrimed.y : b.y - a.y;
         if (Math.abs(difference) <= SIMULTANEITY_TOLERANCE) {
           return EventOrder.SIMULTANEOUS;
         }
@@ -172,9 +183,12 @@ export class SpacetimeDiagramModel implements TModel {
       restFrameBeta(Vector2.ZERO, position),
     );
 
+    // Offered only for a pair the screen calls spacelike: a pair inside the
+    // lightlike band may still have a sub-luminal Δct/Δx, but the screen has just
+    // told the student its order is agreed by every frame.
     this.boostToSimultaneityProperty = new DerivedProperty(
-      [this.eventA.positionProperty, this.eventB.positionProperty],
-      (a, b) => simultaneityBeta(a, b),
+      [this.separationProperty, this.eventA.positionProperty, this.eventB.positionProperty],
+      (separation, a, b) => (separation === SeparationValues.SPACELIKE ? simultaneityBeta(a, b) : null),
     );
   }
 

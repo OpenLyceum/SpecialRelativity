@@ -131,18 +131,25 @@ export const intervalSquared = (displacement: Vector2): number =>
 /**
  * Classifies the separation between two events.
  *
- * `tolerance` is the half-width, in units of s², of the band around zero that
- * counts as lightlike. It defaults to 0 — exact, which is what tests want — but
- * the view passes a small positive value, because a user dragging an event with a
- * mouse would otherwise never land exactly on the light cone and so would never
- * see the lightlike case at all.
+ * `tolerance` is the half-width, **in light-seconds**, of the band around the
+ * light cone that counts as lightlike: the pair is lightlike when
+ * ||Δx| − |Δct|| ≤ tolerance. It defaults to 0 — exact, which is what tests want —
+ * but the model passes a small positive value, because a user dragging an event
+ * with a mouse would otherwise never land exactly on the light cone and so would
+ * never see the lightlike case at all.
+ *
+ * The band is measured in light-seconds rather than in s² on purpose. A band in s²
+ * is not a fixed width on the diagram: since s² = (|Δx| − |Δct|)(|Δx| + |Δct|), a
+ * fixed s² band is wide for events close together (any two events within √tol of
+ * each other read as "lightlike", whatever their direction) and vanishingly thin
+ * for events far apart.
  */
 export const separationOf = (from: Vector2, to: Vector2, tolerance = 0): Separation => {
-  const s2 = intervalSquared(to.minus(from));
-  if (Math.abs(s2) <= tolerance) {
+  const displacement = to.minus(from);
+  if (Math.abs(Math.abs(displacement.x) - Math.abs(displacement.y)) <= tolerance) {
     return Separation.LIGHTLIKE;
   }
-  return s2 > 0 ? Separation.SPACELIKE : Separation.TIMELIKE;
+  return intervalSquared(displacement) > 0 ? Separation.SPACELIKE : Separation.TIMELIKE;
 };
 
 /**
@@ -372,8 +379,10 @@ export const aberrationCos = (cosThetaRest: number, beta: number): number => {
  * **This simulation uses D⁴, the bolometric-flux convention** — total power per
  * unit area received from a moving point source. The exponent depends on what is
  * being measured, and other perfectly correct choices appear in the literature:
- * D³ for photon arrival *rate*, and D² for specific intensity per unit frequency
- * (D³ per unit wavelength). D⁴ is the one that matches "how bright does it look",
- * which is what the Relativistic Doppler screen draws.
+ * D³ for photon arrival *rate*; D³ for specific intensity per unit frequency
+ * (I_ν/ν³ is invariant), and D⁴ for frequency-integrated intensity; and, for the
+ * flux density of a source with spectrum F_ν ∝ ν^−α, D^(3+α) for a discrete blob
+ * but D^(2+α) for a continuous jet. D⁴ is the one that matches "how bright does it
+ * look", which is what the Relativistic Doppler screen draws.
  */
 export const bolometricBeaming = (beta: number, cosTheta: number): number => dopplerFactor(beta, cosTheta) ** 4;

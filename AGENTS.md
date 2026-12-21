@@ -60,7 +60,7 @@ None.
 
 ## Testing
 
-`npm test` — Vitest, `happy-dom`, `--expose-gc`. 151 tests across seven files.
+`npm test` — Vitest, `happy-dom`, `--expose-gc`. 184 tests across ten files.
 
 | Path | Purpose |
 |---|---|
@@ -69,6 +69,9 @@ None.
 | `tests/ladderBarnGeometry.test.ts` | Contraction by γ, both frames' fitting verdicts re-derived by sweeping the drawn snapshots, the slams' spacelike separation and invariant interval, and the check that no door shuts through the ladder |
 | `tests/twinJourney.test.ts` | Proper times and the Earth-time accounting identity at the turn |
 | `tests/dopplerGeometry.test.ts` | The retarded solve, the three Doppler limits, wavefronts, the beaming lobe |
+| `tests/SpacetimeDiagramModel.test.ts` | The lightlike band in light-seconds, and that the verdict, the order readout and the make-simultaneous button never disagree |
+| `tests/LightClockModel.test.ts` | Changing β or the arm length restarts the run; tick counts never fall |
+| `tests/TwinParadoxModel.test.ts` | Playback clamping when the turn is dragged under a running clock |
 | `tests/TimeModel.test.ts` | The shared clock |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression for every disposable model |
 
@@ -95,6 +98,15 @@ Query parameters: `?initialBeta=0.8`, `?showRapidity=true`, `?shadeLightCone=tru
   second, so an event dragged onto the frame edge is not sliced in half.
 - **Tolerance bands are a model-layer concern.** `separationOf()` defaults to exact; only the model
   passes `LIGHTLIKE_TOLERANCE`. Do not push tolerance into `lorentz.ts` — the tests rely on exactness.
+- **`LIGHTLIKE_TOLERANCE` is in light-seconds (||Δx| − |Δct||), not s².** A band in s² made any two
+  nearby events "lightlike" whatever their direction. `SpacetimeDiagramModel` derives the order
+  verdict, the order readout and the make-simultaneous button from that one classification, so they
+  cannot contradict each other; keep it that way.
+- **Changing β or the arm length restarts the Light Clock.** The moving clock reads t/γ, which is its
+  proper time only if β never changed; without the restart its tick count would fall when β rises.
+- **The Doppler source has been flying forever; t = 0 is when it reaches the track.** `wavefrontsAt`
+  therefore includes fronts emitted before t = 0, matching the retarded solve, and the ray layer is
+  clipped to the stage because the emission point is off-stage early in the fly-by.
 - **`simultaneityJump` uses signed `x`, not `|x|`.** Since β = x/ct, the product β·x is x²/ct and the
   jump is forward whichever way the traveller went. Using `|x|` reports a backwards jump for a
   leftward trip; this was a real bug the tests caught.
