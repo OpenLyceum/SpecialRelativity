@@ -37,6 +37,8 @@ export class LengthContractionScreenSummaryContent extends ScreenSummaryContent 
         model.measuredBarnLengthProperty,
         model.fitsProperty,
         model.slamGapProperty,
+        model.fitsInBarnFrameProperty,
+        contractionStrings.doorsHeldOpenStringProperty,
       ],
       (
         pattern,
@@ -51,8 +53,10 @@ export class LengthContractionScreenSummaryContent extends ScreenSummaryContent 
         barnLength,
         fits,
         slamGap,
-      ) =>
-        StringUtils.fillIn(pattern, {
+        doorsCanShut,
+        doorsHeldOpen,
+      ) => {
+        const details = StringUtils.fillIn(pattern, {
           frame: frame === ObservationFrame.BARN ? barnFrame : ladderFrame,
           beta: toFixed(beta, 2),
           gamma: toFixed(gamma, 2),
@@ -60,7 +64,9 @@ export class LengthContractionScreenSummaryContent extends ScreenSummaryContent 
           barn: toFixed(barnLength, 2),
           verdict: fits ? fitsPhrase : doesNotFitPhrase,
           gap: toFixed(Math.abs(slamGap), 2),
-        }),
+        });
+        return doorsCanShut ? details : `${details} ${doorsHeldOpen}`;
+      },
     );
 
     super({

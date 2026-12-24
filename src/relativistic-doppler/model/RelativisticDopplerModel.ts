@@ -5,8 +5,8 @@
  * behind, the colour that reaches the observer, and how its brightness is beamed
  * forward.
  *
- * The fly-by restarts whenever the source reaches the end of its track, and also
- * whenever β changes — a mid-flight change of speed would make the source
+ * The fly-by restarts once the source has crossed its track and the observer has seen
+ * it recede (see {@link flyByDuration}), and also whenever β changes — a mid-flight change of speed would make the source
  * non-inertial, and every formula in {@link dopplerGeometry} assumes it is not.
  * Restarting is the honest option; quietly computing as though nothing happened
  * is not.
@@ -19,10 +19,12 @@ import { SpecialRelativityModel } from "../../common/model/SpecialRelativityMode
 import { TimeModel } from "../../common/TimeModel.js";
 import { DOPPLER, TIME_SPEED_MULTIPLIERS } from "../../SpecialRelativityConstants.js";
 import {
+  type DopplerPhase,
+  dopplerPhase,
+  flyByDuration,
   type ReceivedSignal,
   receivedSignal,
   sourcePositionAt,
-  traverseDuration,
   type Wavefront,
   wavefrontsAt,
 } from "./dopplerGeometry.js";
@@ -62,6 +64,9 @@ export class RelativisticDopplerModel implements TModel {
 
   /** Everything the observer measures about the light arriving right now. */
   public readonly receivedSignalProperty: TReadOnlyProperty<ReceivedSignal>;
+
+  /** Approaching, transverse, receding or at rest, with the direction of the shift. */
+  public readonly phaseProperty: TReadOnlyProperty<DopplerPhase>;
 
   public readonly showWavefrontsProperty = new BooleanProperty(true);
   public readonly showBeamingProperty = new BooleanProperty(true);
@@ -105,6 +110,11 @@ export class RelativisticDopplerModel implements TModel {
       (time, beta, wavelength, observer) => receivedSignal(time, beta, DOPPLER.TRACK_HALF_LENGTH, observer, wavelength),
     );
 
+    this.phaseProperty = new DerivedProperty(
+      [this.receivedSignalProperty, this.relativity.betaProperty],
+      (signal, beta) => dopplerPhase(signal, beta, DOPPLER.TRANSVERSE_BAND),
+    );
+
     // Changing the speed starts a fresh fly-by — see the class comment.
     this.relativity.betaProperty.lazyLink(() => {
       this.timer.timeProperty.value = 0;
@@ -112,6 +122,11 @@ export class RelativisticDopplerModel implements TModel {
   }
 
   public step(dt: number): void {
+    // Paused, the clock stays where it is even if moving the observer has just put the
+    // end of the fly-by behind it.
+    if (!this.timer.isPlayingProperty.value) {
+      return;
+    }
     this.timer.step(dt);
     this.restartIfFinished();
   }
@@ -125,10 +140,15 @@ export class RelativisticDopplerModel implements TModel {
     this.timer.advance(-Math.min(dt, this.timer.timeProperty.value));
   }
 
-  /** Send the source back to the start once it has crossed the whole track. */
+  /** Send the source back to the start once the fly-by is over, light included. */
   private restartIfFinished(): void {
-    const duration = traverseDuration(this.relativity.betaProperty.value, DOPPLER.TRACK_HALF_LENGTH);
-    if (Number.isFinite(duration) && this.timer.timeProperty.value > duration) {
+    const duration = flyByDuration(
+      this.relativity.betaProperty.value,
+      DOPPLER.TRACK_HALF_LENGTH,
+      this.observerPositionProperty.value,
+      DOPPLER.RESTART_MARGIN,
+    );
+    if (this.timer.timeProperty.value > duration) {
       this.timer.timeProperty.value = 0;
     }
   }
@@ -144,6 +164,7 @@ export class RelativisticDopplerModel implements TModel {
   }
 
   public dispose(): void {
+    this.phaseProperty.dispose();
     this.receivedSignalProperty.dispose();
     this.wavefrontsProperty.dispose();
     this.sourcePositionProperty.dispose();

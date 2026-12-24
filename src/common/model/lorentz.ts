@@ -238,6 +238,17 @@ export const axisProjections = (event: Vector2, beta: number): AxisProjections =
 };
 
 /**
+ * The rapidity to sweep so that the hyperbola of interval `sSquared` runs right out of
+ * a frame reaching `extent` from the origin along each axis.
+ *
+ * Both coordinates grow like √|s²|·sinh η or faster, so the curve has left the frame
+ * once √|s²|·sinh η exceeds `extent`; the √2 leaves a margin. A fixed limit would stop
+ * curves with a small |s²| short, before they reached the event they belong to.
+ */
+export const hyperbolaRapidityLimit = (sSquared: number, extent: number, cap: number): number =>
+  Math.min(cap, Math.asinh((Math.SQRT2 * extent) / Math.sqrt(Math.abs(sSquared))));
+
+/**
  * Samples one branch of the invariant hyperbola s² = constant — the locus of every
  * event that some inertial frame would place at the same interval from the origin.
  * Boosting slides an event *along* one of these curves, which is what makes them

@@ -54,6 +54,7 @@
     "separation": "Separación",
     "timelike": "De tipo tiempo",
     "lightlike": "De tipo luz",
+    "nearlyLightlike": "≈ De tipo luz",
     "spacelike": "De tipo espacio",
     "interval": "Intervalo s²",
     "order": "Orden",
@@ -80,6 +81,7 @@
     "sceneTime": "Reloj de este sistema",
     "slamGap": "Entre los cierres",
     "slamsTogether": "Las dos puertas se cierran en el mismo instante.",
+    "doorsHeldOpen": "Las puertas siguen abiertas: al cerrarse golpearían la escalera.",
     "exitSlamsFirst": "La puerta de salida se cierra primero.",
     "entranceSlamsFirst": "La puerta de entrada se cierra primero.",
     "goToEntranceSlam": "Cierre de entrada",
@@ -89,6 +91,7 @@
     "barnMeasure": "Granero {{value}} sl",
     "ladderMeasure": "Escalera {{value}} sl",
     "verdict": "Los dos cierres tienen separación de tipo espacio: ninguna de las dos respuestas es la equivocada.",
+    "verdictTooLong": "La escalera es más larga que el granero en ambos sistemas.",
     "takeaway": "Una escalera, un granero, dos sistemas — y lo único en lo que discrepan es en qué sucesos ocurren a la vez."
   },
   "twinParadox": {
@@ -116,6 +119,8 @@
     "showWavefronts": "Frentes de onda",
     "showBeaming": "Lóbulo de enfoque",
     "approaching": "Acercándose: desplazada al azul",
+    "approachingRedshifted": "Acercándose, pero desplazada al rojo",
+    "atRest": "En reposo: sin desplazamiento",
     "receding": "Alejándose: desplazada al rojo",
     "transverse": "Transversal: desplazada al rojo solo por γ",
     "outsideVisible": "fuera de la banda visible",
@@ -152,6 +157,7 @@
         "interactionHint": "Arrastra un suceso fuera del cono de luz y luego recorre la velocidad para ver cómo cambia cuál ocurre primero."
       },
       "currentDetails": "El suceso A está en x {{ax}}, ct {{act}} segundos luz; el suceso B está en x {{bx}}, ct {{bct}}. Su separación es {{separation}} con intervalo al cuadrado {{interval}}. A una velocidad relativa de {{beta}} veces la velocidad de la luz, {{order}}.",
+      "nearlyLightlike": "Casi de tipo luz",
       "controls": {
         "velocity": "Velocidad relativa",
         "velocityHelp": "Velocidad del segundo sistema, como fracción de la velocidad de la luz. Sus ejes se inclinan hacia el cono de luz a medida que aumenta.",
@@ -234,7 +240,8 @@
         "controlArea": "El área de control tiene un control deslizante de velocidad de la fuente, otro de longitud de onda emitida, casillas para los frentes de onda, el lóbulo de enfoque y el rayo de luz, controles de tiempo y un botón Reiniciar todo.",
         "interactionHint": "Pon una velocidad alta de la fuente y observa cómo el color recibido recorre el espectro al pasar la fuente; después arrastra el observador y observa cómo cambia ese recorrido."
       },
-      "currentDetails": "La fuente se mueve a {{beta}} veces la velocidad de la luz y emite {{emitted}} nanómetros. El observador recibe {{observed}} nanómetros, un factor Doppler de {{doppler}} y un brillo relativo de {{brightness}}.",
+      "currentDetails": "La fuente se mueve a {{beta}} veces la velocidad de la luz y emite {{emitted}} nanómetros. Luz que llega ahora: {{status}}.",
+      "measuredDetails": "El observador recibe {{observed}} nanómetros, un factor Doppler de {{doppler}} y un brillo relativo de {{brightness}}.",
       "controls": {
         "velocity": "Velocidad de la fuente",
         "velocityHelp": "Velocidad de la fuente de luz, como fracción de la velocidad de la luz.",
@@ -254,6 +261,6 @@
     "showRapidity": "Mostrar la rapidez",
     "showRapidityDescription": "Añade la rapidez η = artanh β junto al valor de γ. La rapidez se suma al combinar impulsos, cosa que β no hace.",
     "shadeLightCone": "Sombrear el cono de luz por defecto",
-    "shadeLightConeDescription": "Inicia las pantallas de diagrama de espacio-tiempo y de la paradoja de los gemelos con el futuro y el pasado causales ya sombreados."
+    "shadeLightConeDescription": "Inicia las pantallas de diagrama de espacio-tiempo, de contracción de longitudes y de la paradoja de los gemelos con el futuro y el pasado causales ya sombreados."
   }
 }

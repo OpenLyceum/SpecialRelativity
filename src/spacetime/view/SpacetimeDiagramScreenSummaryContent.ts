@@ -37,6 +37,8 @@ export class SpacetimeDiagramScreenSummaryContent extends ScreenSummaryContent {
         diagramStrings.aFirstStringProperty,
         diagramStrings.bFirstStringProperty,
         diagramStrings.simultaneousStringProperty,
+        model.isNearlyLightlikeProperty,
+        a11y.nearlyLightlikeStringProperty,
       ],
       (
         pattern,
@@ -52,12 +54,14 @@ export class SpacetimeDiagramScreenSummaryContent extends ScreenSummaryContent {
         aFirst,
         bFirst,
         simultaneous,
+        isNearlyLightlike,
+        nearlyLightlike,
       ) => {
         let separationWord = spacelike;
         if (separation === Separation.TIMELIKE) {
           separationWord = timelike;
         } else if (separation === Separation.LIGHTLIKE) {
-          separationWord = lightlike;
+          separationWord = isNearlyLightlike ? nearlyLightlike : lightlike;
         }
 
         let orderPhrase = simultaneous;

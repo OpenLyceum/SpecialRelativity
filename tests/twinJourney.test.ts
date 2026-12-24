@@ -222,6 +222,31 @@ describe("the light signals the twins exchange", () => {
     }
   });
 
+  it("counts a flash that arrives exactly at the reunion", () => {
+    expect(signalsReceivedBy(earthSignals(new Vector2(1, 1.5), INTERVAL), 3)).toBe(3);
+    const turn = new Vector2(1.05, 1.45);
+    expect(signalsReceivedBy(travellerSignals(turn, INTERVAL), reunionTime(turn))).toBe(2);
+
+    // Every allowed turn on a 0.05 ls grid, read at exactly the reunion.
+    for (let i = -84; i <= 84; i++) {
+      for (let j = 12; j <= 88; j++) {
+        const gridTurn = new Vector2(i / 20, j / 20);
+        if (gridTurn.y < 1.04 * Math.abs(gridTurn.x)) {
+          continue;
+        }
+        const reunion = reunionTime(gridTurn);
+        const received = [
+          signalsReceivedBy(earthSignals(gridTurn, INTERVAL), reunion),
+          signalsReceivedBy(travellerSignals(gridTurn, INTERVAL), reunion),
+        ];
+        expect(received).toEqual([
+          Math.floor(reunion / INTERVAL + 1e-9),
+          Math.floor(travellerProperTime(gridTurn) / INTERVAL + 1e-9),
+        ]);
+      }
+    }
+  });
+
   it("stretches the outbound gaps and crowds the inbound ones", () => {
     // The Doppler signature of the trip: pulses arriving while the traveller
     // recedes are spaced by more than the interval, and those arriving on the

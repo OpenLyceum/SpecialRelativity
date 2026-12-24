@@ -101,8 +101,8 @@ export const createCheckbox = (
  * Contraction screen are built by this one factory rather than configured four
  * times.
  *
- * `enabledProperty` is optional: the boost buttons grey each other out because
- * exactly one of them is reachable at a time, but a button that is always
+ * `enabledProperty` is optional: each boost button greys out when no frame does what
+ * it offers, but a button that is always
  * available should not have to invent an always-true Property to say so.
  */
 export const createPushButton = (

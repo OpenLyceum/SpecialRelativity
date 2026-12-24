@@ -44,6 +44,16 @@ import SpecialRelativityColors from "../../SpecialRelativityColors.js";
 import { DIAGRAM, FONTS } from "../../SpecialRelativityConstants.js";
 import { boostEvent, simultaneityLineThrough, worldlineThrough } from "../model/lorentz.js";
 import { decimalPlacesForStep, formatTickValue, niceStep } from "./chartUtils.js";
+import { type PrimedAxisEnd, primedAxisEnd } from "./primedAxisLabels.js";
+
+/** How far back along its axis from the frame edge a primed-axis label sits, in pixels. */
+const AXIS_LABEL_SETBACK = 24;
+
+/** How far to the side of its axis a primed-axis label sits, in pixels. */
+const AXIS_LABEL_OFFSET = 14;
+
+/** Gap kept between a primed-axis label and the frame, in pixels. */
+const AXIS_LABEL_INSET = 2;
 
 type MinkowskiDiagramNodeSelfOptions = {
   /** Velocity of the primed frame, as a fraction of c. Drives the shear. */
@@ -349,6 +359,19 @@ export class MinkowskiDiagramNode extends Node {
       }),
     );
 
+    // Park a primed-axis label beside its axis, just inside the point where the axis
+    // leaves the frame, and keep all of it inside the clip.
+    const pixelsPerLightSecond = viewWidth / xRange.getLength();
+    const placeAxisLabel = (label: Node, end: PrimedAxisEnd): void => {
+      const position = end.exit
+        .plus(end.outward.timesScalar(-AXIS_LABEL_SETBACK / pixelsPerLightSecond))
+        .plus(end.awayFromCone.timesScalar(AXIS_LABEL_OFFSET / pixelsPerLightSecond));
+      const insetX = label.width / 2 + AXIS_LABEL_INSET;
+      const insetY = label.height / 2 + AXIS_LABEL_INSET;
+      const center = this.chartTransform.modelToViewPosition(position);
+      label.center = new Bounds2(insetX, insetY, viewWidth - insetX, viewHeight - insetY).closestPointTo(center);
+    };
+
     const updatePrimedFrame = (beta: number): void => {
       primedCtAxis.setDataSet(worldlineThrough(Vector2.ZERO, beta, lineExtent));
       primedXAxis.setDataSet(simultaneityLineThrough(Vector2.ZERO, beta, lineExtent));
@@ -365,14 +388,8 @@ export class MinkowskiDiagramNode extends Node {
         );
       }
 
-      // Park each primed-axis label where its axis leaves the frame.
-      const ctAxisEnd = this.chartTransform.modelToViewPosition(new Vector2(beta * ctRange.max, ctRange.max));
-      primedCtAxisLabel.centerX = ctAxisEnd.x + (beta >= 0 ? 12 : -12);
-      primedCtAxisLabel.top = ctAxisEnd.y + 4;
-
-      const xAxisEnd = this.chartTransform.modelToViewPosition(new Vector2(xRange.max, beta * xRange.max));
-      primedXAxisLabel.right = xAxisEnd.x - 6;
-      primedXAxisLabel.bottom = xAxisEnd.y - 6;
+      placeAxisLabel(primedCtAxisLabel, primedAxisEnd("time", beta, xRange, ctRange));
+      placeAxisLabel(primedXAxisLabel, primedAxisEnd("space", beta, xRange, ctRange));
     };
 
     const primedFrameMultilink = Multilink.multilink([options.betaProperty], updatePrimedFrame);

@@ -122,22 +122,25 @@ Two quantities are computed side by side and behave very differently:
 For a spacelike pair the order flips exactly as β passes `Δct/Δx`. For a timelike pair no allowed β
 can flip it.
 
-Two buttons make that concrete, and they are a matched pair — for any placement of A and B, exactly
-one of them is available:
+Two buttons make that concrete. They ask different questions — one about B and the origin, the other
+about A and B — so for a given placement both may be available, or only one, or neither:
 
 | Button | β it goes to | Available when |
 |---|---|---|
 | **Boost to B's frame** — B at rest at the origin | `Δx/Δct` | B is timelike-separated from the origin |
 | **Make simultaneous** — A and B at the same time | `Δct/Δx` | A and B are spacelike separated |
 
-The greyed-out half is as much of the lesson as the live one: no change of frame reaches a
+A greyed-out button is as much of the lesson as a live one: no change of frame reaches a
 spacelike-separated event, because doing so would mean outrunning light, and none reorders a
-timelike pair, because that would put an effect before its cause.
+timelike pair, because that would put an effect before its cause. A boost under way stops if the user
+changes β or moves either event, since its target no longer applies.
 
 Alongside `s²` the screen reports **√|s²|**, which is the same invariant in units that mean
 something: the *proper time* a clock carried between the events would read when they are timelike
 separated, and the *proper distance* between them, measured in the frame that calls them
-simultaneous, when they are spacelike.
+simultaneous, when they are spacelike. A pair within 0.1 ls of the light cone is treated as lightlike,
+because exact lightlike separation cannot be hit by hand. It has neither a proper time nor a proper
+distance, so that row is hidden, and the separation reads "≈ Lightlike" when s² is visibly not zero.
 
 **Coordinate projections.** Reading a coordinate off a skewed mesh is the step students reliably get
 wrong, because the rectangular habit — drop a perpendicular — is exactly the wrong move. You travel
@@ -193,10 +196,15 @@ barn frame and the barn at exactly 2.4 ls in the ladder frame.
 **The resolution is not that one frame is mistaken.** Follow the ladder frame's own account: at
 ct′ = −γβB/2 the exit door slams and reopens while the ladder's nose is still short of it; the barn
 keeps sweeping past; at ct′ = +γβB/2 the entrance door slams behind the ladder's tail, which is by
-then well inside. No door ever touches the ladder, and the ladder is never wholly inside. The barn
+then well inside. Neither door touches the ladder, and the ladder is never wholly inside. The barn
 frame's account has both doors shut at once with the ladder wholly between them. Every *event* in
 those two stories is the same event; only the pairing into simultaneous moments differs. The tests
-check both accounts for consistency, including that no door ever shuts through the ladder.
+check both accounts for consistency, including that no door is ever drawn shut through the ladder.
+
+**When the ladder is too long even for the barn frame** (L₀/γ > B) there is no paradox to resolve: at
+the slams the ladder is in both doorways, and since a collision is an event, every frame agrees that
+the doors would hit it. The simulation then holds both doors open and says so, and the verdict changes
+to match. The slam markers and times still show when the switch fires.
 
 **Two pictures, one spacetime.** The stage is drawn with the selected frame's rulers and clock, so
 the toggle rearranges it completely. The spacetime diagram below is always in **barn-frame**
@@ -206,7 +214,9 @@ a strip leaning by β for the ladder — and the question "does it fit?" becomes
 *which slice of the overlap you take*. The two slam markers do not move when the toggle does.
 
 The doors are drawn shut for a short window either side of each slam. That is the only display
-convention on the screen: a slam is an instant, and an instant occupies one frame of animation.
+convention on the screen: a slam is an instant, and an instant occupies one frame of animation. The
+window is cut short while the ladder is in the doorway, so a ladder that only just fits is not drawn
+with a door across it.
 
 ### Twin Paradox
 
@@ -272,6 +282,10 @@ slowly; standing close makes it violent. The physics is identical in every case 
 of it changes — and the transverse shift is exactly 1/γ wherever they stand, because that factor is
 time dilation and has nothing to do with geometry.
 
+The fly-by repeats, but not until the observer has received light emitted 2 ls past them. That light is
+still in transit when the source passes, so for an observer near the far end of the track, or far from
+it, the source runs off the end of the track before the fly-by restarts.
+
 The light arriving now left the source some time ago, from wherever the source was **then**. Every
 observed quantity is computed from that retarded emission event, found by solving
 
@@ -284,7 +298,8 @@ transverse moment in the wrong place and would not reproduce the transverse reds
 retarded position can be shown on screen, marked where the source *was* and joined to where it is
 now — the gap between the two is the whole of "you never see a moving thing where it is".
 
-With θ the angle, in the observer's frame, between the source's velocity and the received ray:
+With θ the angle, in the observer's frame, between the source's velocity and the received ray (so θ is
+small on approach whichever way the source flies, and undefined for a source at rest):
 
 ```
 D  = 1 / ( γ(1 − β·cos θ) )        Doppler factor
@@ -301,6 +316,20 @@ The three limits:
 
 The transverse case has no classical counterpart. A classical wave source moving directly across your
 line of sight produces no shift at all; here the light is still reddened, by time dilation alone.
+
+For the same reason the shift changes sign *before* the source stops approaching: D falls below 1 at
+
+```
+cos θ = (1 − 1/γ) / β
+```
+
+so between that angle and 90° the source is approaching and already redshifted. The status line names
+that stretch separately.
+
+**Wavefronts.** The source emits fronts at a fixed rate on its *own* clock, so in the lab they leave
+γ times less often. That stretches the whole pattern by γ on top of the classical bunching ahead and
+spreading behind, and it is what makes the rate at which fronts reach the observer exactly D times the
+rest rate, including 1/γ at the transverse moment.
 
 **Beaming.** A source that radiates evenly in its own frame does not look even from outside. The
 simulation draws relative brightness as
@@ -343,7 +372,8 @@ answers "how bright does it look", which is what the screen draws.
 - **The doors slam and reopen instantaneously**, and the barn and ladder are perfectly rigid. Both are
   the standard idealizations of the ladder-and-barn puzzle. A real ladder is not rigid — relativity
   forbids it, because a rigid rod would carry a signal along its length instantly — but nothing on the
-  screen turns on the difference: no door ever touches the ladder in either frame.
+  screen turns on the difference: when the ladder fits in the barn frame no door touches it in either
+  frame, and when it does not the doors are held open.
 - **Length contraction appears on exactly one screen.** The other four are arranged so it does not
   enter — the light clock's mirrors are transverse to the motion, and the diagrams show coordinates
   rather than rulers — so that time dilation can be established without it, and it can then be

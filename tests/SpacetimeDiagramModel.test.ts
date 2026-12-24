@@ -29,6 +29,30 @@ describe("SpacetimeDiagramModel classification", () => {
     model.dispose();
   });
 
+  it("marks a pair as only nearly lightlike when its interval is visibly not zero", () => {
+    const model = new SpacetimeDiagramModel();
+    place(model, new Vector2(-5, -5), new Vector2(5, 4.9));
+    expect(model.separationProperty.value).toBe(Separation.LIGHTLIKE);
+    expect(model.isNearlyLightlikeProperty.value).toBe(true);
+    place(model, Vector2.ZERO, new Vector2(3, -3));
+    expect(model.separationProperty.value).toBe(Separation.LIGHTLIKE);
+    expect(model.isNearlyLightlikeProperty.value).toBe(false);
+    place(model, Vector2.ZERO, new Vector2(3, 1));
+    expect(model.isNearlyLightlikeProperty.value).toBe(false);
+    model.dispose();
+  });
+
+  it("offers both boosts for some placements and neither for others", () => {
+    const model = new SpacetimeDiagramModel();
+    place(model, new Vector2(-2, 1), new Vector2(0.5, 3));
+    expect(model.boostToBProperty.value).toBeCloseTo(1 / 6, 12);
+    expect(model.boostToSimultaneityProperty.value).toBeCloseTo(0.8, 12);
+    place(model, new Vector2(3, -2), new Vector2(3, 2));
+    expect(model.boostToBProperty.value).toBeNull();
+    expect(model.boostToSimultaneityProperty.value).toBeNull();
+    model.dispose();
+  });
+
   it("keeps the verdict, the order and the simultaneity button consistent over the whole diagram", () => {
     // Every readout comes from one classification: a pair whose order is called
     // agreed must show the same order at every β, and the make-simultaneous

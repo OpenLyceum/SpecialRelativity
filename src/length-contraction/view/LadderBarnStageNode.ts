@@ -10,7 +10,9 @@
  * slam is an *instant*, and an instant occupies one frame of animation, so each
  * door is drawn shut for a short window either side of its slam. Widening a point
  * into a window is the only way the moment the whole experiment turns on can be
- * seen at all — but it is worth knowing that the window is drawing, not doors.
+ * seen at all — but it is worth knowing that the window is drawing, not doors. The
+ * model cuts it short while the ladder is in the doorway, so no door is ever drawn
+ * across the ladder.
  *
  * The measure lines under the barn and over the ladder are drawn from the same
  * spans as the objects, so the numbers cannot say one thing while the picture
@@ -23,8 +25,7 @@ import { Shape } from "scenerystack/kite";
 import { Line, Node, type NodeOptions, Path, Rectangle, Text } from "scenerystack/scenery";
 import SpecialRelativityColors from "../../SpecialRelativityColors.js";
 import { FONTS, LADDER_BARN } from "../../SpecialRelativityConstants.js";
-import type { DoorStates } from "../model/LengthContractionModel.js";
-import { type Snapshot, type Span, spanLength } from "../model/ladderBarnGeometry.js";
+import { type DoorStates, type Snapshot, type Span, spanLength } from "../model/ladderBarnGeometry.js";
 
 /** Fraction of the barn's height a *open* door stub occupies at top and bottom. */
 const OPEN_DOOR_STUB = 0.22;

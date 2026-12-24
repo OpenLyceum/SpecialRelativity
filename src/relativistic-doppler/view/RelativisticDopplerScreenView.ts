@@ -9,8 +9,9 @@
  * A wavefront is a surface of constant phase; it does not have a colour of its
  * own. What is shifted is what a particular observer measures on reception. So
  * the fronts are drawn in the source's rest-frame colour and their *spacing*
- * carries the physics — bunched ahead, spread behind — while the received colour
- * appears where it belongs: at the observer.
+ * carries the physics — bunched ahead, spread behind, and stretched by γ all round
+ * because the source's clock runs slow — while the received colour appears where it
+ * belongs: at the observer.
  */
 
 import { DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
@@ -41,8 +42,9 @@ import { StringManager } from "../../i18n/StringManager.js";
 import type { SpecialRelativityPreferencesModel } from "../../preferences/SpecialRelativityPreferencesModel.js";
 import SpecialRelativityColors from "../../SpecialRelativityColors.js";
 import { DOPPLER, FONTS, SCREEN_VIEW_MARGIN } from "../../SpecialRelativityConstants.js";
-import { beamingLobe } from "../model/dopplerGeometry.js";
+import { beamingLobe, DopplerPhase } from "../model/dopplerGeometry.js";
 import { type RelativisticDopplerModel, WAVELENGTH_RANGE } from "../model/RelativisticDopplerModel.js";
+import { createDopplerPhaseTextProperty } from "./createDopplerPhaseTextProperty.js";
 import { RelativisticDopplerScreenSummaryContent } from "./RelativisticDopplerScreenSummaryContent.js";
 
 /** Centre of the play area, in view coordinates. */
@@ -56,8 +58,8 @@ const PLAY_AREA_CENTER = new Vector2(330, 290);
  */
 const STAGE_BOUNDS = new Bounds2(0, 34, 660, 536);
 
-/** Half-width of the band of cos θ that counts as "transverse" for the status line. */
-const TRANSVERSE_BAND = 0.08;
+/** Shown for the viewing angle of a source at rest, which has no velocity to measure from. */
+const NO_ANGLE = "—";
 
 export type RelativisticDopplerScreenViewOptions = ScreenViewOptions;
 
@@ -138,7 +140,6 @@ export class RelativisticDopplerScreenView extends ScreenView {
       lineWidth: 1.5,
     });
     beamingPath.visibleProperty = model.showBeamingProperty;
-    this.addChild(beamingPath);
 
     const sourceNode = new Circle(DOPPLER.SOURCE_RADIUS, {
       fill: SpecialRelativityColors.eventAColorProperty,
@@ -149,8 +150,9 @@ export class RelativisticDopplerScreenView extends ScreenView {
       fill: SpecialRelativityColors.secondaryTextColorProperty,
       maxWidth: 140,
     });
-    this.addChild(sourceNode);
-    this.addChild(sourceLabel);
+    // Clipped too: for some observers the fly-by lasts until the source is well past the
+    // end of its track, and it must not fly over the control column.
+    this.addChild(new Node({ children: [beamingPath, sourceNode, sourceLabel], clipArea: Shape.bounds(STAGE_BOUNDS) }));
 
     // The observer is draggable: where you stand is half the experiment. Move
     // along the track and the transverse moment moves with you; stand further off
@@ -292,26 +294,17 @@ export class RelativisticDopplerScreenView extends ScreenView {
       { value: angleProperty },
       { decimalPlaces: 0 },
     );
+    const angleOrBlankProperty = new DerivedProperty([model.phaseProperty, angleText], (phase, text) =>
+      phase === DopplerPhase.AT_REST ? NO_ANGLE : text,
+    );
 
+    const phaseTextProperty = createDopplerPhaseTextProperty(model);
     const statusTextProperty = new DerivedProperty(
-      [
-        model.receivedSignalProperty,
-        dopplerStrings.approachingStringProperty,
-        dopplerStrings.transverseStringProperty,
-        dopplerStrings.recedingStringProperty,
-        dopplerStrings.outsideVisibleStringProperty,
-      ],
-      (signal, approaching, transverse, receding, outsideVisible) => {
-        let phrase = transverse;
-        if (signal.cosTheta > TRANSVERSE_BAND) {
-          phrase = approaching;
-        } else if (signal.cosTheta < -TRANSVERSE_BAND) {
-          phrase = receding;
-        }
-        return VisibleColor.isVisibleWavelength(roundSymmetric(signal.observedWavelength))
+      [model.receivedSignalProperty, phaseTextProperty, dopplerStrings.outsideVisibleStringProperty],
+      (signal, phrase, outsideVisible) =>
+        VisibleColor.isVisibleWavelength(roundSymmetric(signal.observedWavelength))
           ? phrase
-          : `${phrase} — ${outsideVisible}`;
-      },
+          : `${phrase} — ${outsideVisible}`,
     );
 
     const readoutPanel = new SpecialRelativityPanel(
@@ -326,7 +319,7 @@ export class RelativisticDopplerScreenView extends ScreenView {
             observedText,
             SpecialRelativityColors.accentColorProperty,
           ),
-          createReadoutRow(dopplerStrings.viewingAngleStringProperty, angleText),
+          createReadoutRow(dopplerStrings.viewingAngleStringProperty, angleOrBlankProperty),
           createReadoutRow(dopplerStrings.dopplerFactorStringProperty, dopplerTextProperty),
           createReadoutRow(dopplerStrings.relativeBrightnessStringProperty, brightnessTextProperty),
           createReadoutRow(commonStrings.gammaStringProperty, gammaTextProperty),

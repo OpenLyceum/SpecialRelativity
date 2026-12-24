@@ -25,6 +25,8 @@ import { TimeModel } from "../../common/TimeModel.js";
 import { LADDER_BARN, TIME_SPEED_MULTIPLIERS } from "../../SpecialRelativityConstants.js";
 import {
   contractedLength,
+  type DoorStates,
+  doorStatesAt,
   entranceSlamEvent,
   exitSlamEvent,
   fitsIn,
@@ -43,12 +45,6 @@ export const LADDER_BETA_RANGE = new Range(LADDER_BARN.MIN_BETA, LADDER_BARN.MAX
 
 /** Proper lengths the ladder may be built at, in light-seconds. */
 export const LADDER_LENGTH_RANGE = new Range(LADDER_BARN.MIN_LADDER_LENGTH, LADDER_BARN.MAX_LADDER_LENGTH);
-
-/** Which door is drawn shut right now. Both, in the barn frame, at t = 0. */
-export type DoorStates = {
-  readonly entranceClosed: boolean;
-  readonly exitClosed: boolean;
-};
 
 export class LengthContractionModel implements TModel {
   /** Play/pause and speed. The elapsed time itself is {@link sceneTimeProperty}. */
@@ -98,7 +94,10 @@ export class LengthContractionModel implements TModel {
   /** Whether the ladder ever fits, as the selected frame measures things. */
   public readonly fitsProperty: TReadOnlyProperty<boolean>;
 
-  /** Whether the ladder fits in the barn frame — the answer that does not depend on the toggle. */
+  /**
+   * Whether the ladder fits in the barn frame — the answer that does not depend on the
+   * toggle. When it is false the doors would hit the ladder, and they stay open.
+   */
   public readonly fitsInBarnFrameProperty: TReadOnlyProperty<boolean>;
 
   /** Whether the ladder fits in the ladder frame. */
@@ -176,10 +175,10 @@ export class LengthContractionModel implements TModel {
 
     this.slamGapProperty = new DerivedProperty([this.slamTimesProperty], (times) => times.entrance - times.exit);
 
-    this.doorStatesProperty = new DerivedProperty([this.slamTimesProperty, this.sceneTimeProperty], (times, time) => ({
-      entranceClosed: Math.abs(time - times.entrance) <= LADDER_BARN.DOOR_FLASH_HALF_WIDTH,
-      exitClosed: Math.abs(time - times.exit) <= LADDER_BARN.DOOR_FLASH_HALF_WIDTH,
-    }));
+    this.doorStatesProperty = new DerivedProperty(
+      [this.setupProperty, this.frameProperty, this.sceneTimeProperty],
+      (setup, frame, time) => doorStatesAt(setup, frame, time, LADDER_BARN.DOOR_FLASH_HALF_WIDTH),
+    );
 
     // Changing the speed, the ladder, or the frame moves the ends of the window
     // the clock runs in; the clock is pulled back inside rather than left to sit

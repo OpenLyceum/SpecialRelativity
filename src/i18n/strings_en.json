@@ -54,6 +54,7 @@
     "separation": "Separation",
     "timelike": "Timelike",
     "lightlike": "Lightlike",
+    "nearlyLightlike": "≈ Lightlike",
     "spacelike": "Spacelike",
     "interval": "Interval s²",
     "order": "Order",
@@ -80,6 +81,7 @@
     "sceneTime": "Clock in this frame",
     "slamGap": "Between the slams",
     "slamsTogether": "Both doors slam at the same moment.",
+    "doorsHeldOpen": "The doors stay open: a slam would hit the ladder.",
     "exitSlamsFirst": "The exit door slams first.",
     "entranceSlamsFirst": "The entrance door slams first.",
     "goToEntranceSlam": "Entrance slam",
@@ -89,6 +91,7 @@
     "barnMeasure": "Barn {{value}} ls",
     "ladderMeasure": "Ladder {{value}} ls",
     "verdict": "The two slams are spacelike separated, so no frame's answer is the wrong one.",
+    "verdictTooLong": "The ladder is longer than the barn in both frames.",
     "takeaway": "One ladder, one barn, two frames — and the only thing they disagree about is which events happen at the same time."
   },
   "twinParadox": {
@@ -116,6 +119,8 @@
     "showWavefronts": "Wavefronts",
     "showBeaming": "Beaming lobe",
     "approaching": "Approaching — blueshifted",
+    "approachingRedshifted": "Approaching, yet redshifted",
+    "atRest": "At rest — no shift",
     "receding": "Receding — redshifted",
     "transverse": "Transverse — redshifted by γ alone",
     "outsideVisible": "outside the visible band",
@@ -152,6 +157,7 @@
         "interactionHint": "Drag an event outside the light cone, then sweep the velocity and watch which event comes first change."
       },
       "currentDetails": "Event A is at x {{ax}}, ct {{act}} light-seconds; event B is at x {{bx}}, ct {{bct}}. Their separation is {{separation}} with interval squared {{interval}}. At a relative velocity of {{beta}} times the speed of light, {{order}}.",
+      "nearlyLightlike": "Nearly lightlike",
       "controls": {
         "velocity": "Relative velocity",
         "velocityHelp": "Speed of the second frame, as a fraction of the speed of light. Its axes shear towards the light cone as this grows.",
@@ -234,7 +240,8 @@
         "controlArea": "The control area has a source velocity slider, an emitted wavelength slider, wavefront, beaming and light ray checkboxes, time controls, and a Reset All button.",
         "interactionHint": "Set a high source velocity and watch the received colour swing through the spectrum as the source goes by, then drag the observer and watch the swing change shape."
       },
-      "currentDetails": "The source moves at {{beta}} times the speed of light, emitting {{emitted}} nanometres. The observer receives {{observed}} nanometres, a Doppler factor of {{doppler}} and a relative brightness of {{brightness}}.",
+      "currentDetails": "The source moves at {{beta}} times the speed of light, emitting {{emitted}} nanometres. Light arriving now: {{status}}.",
+      "measuredDetails": "The observer receives {{observed}} nanometres, a Doppler factor of {{doppler}} and a relative brightness of {{brightness}}.",
       "controls": {
         "velocity": "Source velocity",
         "velocityHelp": "Speed of the light source, as a fraction of the speed of light.",
@@ -254,6 +261,6 @@
     "showRapidity": "Show rapidity",
     "showRapidityDescription": "Add the rapidity η = artanh β beside the γ readout. Rapidity adds when boosts are combined, where β does not.",
     "shadeLightCone": "Shade light cone by default",
-    "shadeLightConeDescription": "Start the Spacetime Diagram and Twin Paradox screens with the causal future and past already shaded."
+    "shadeLightConeDescription": "Start the Spacetime Diagram, Length Contraction and Twin Paradox screens with the causal future and past already shaded."
   }
 }

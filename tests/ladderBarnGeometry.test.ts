@@ -24,6 +24,7 @@ import {
   barnSheet,
   barnSliceInLab,
   contractedLength,
+  doorStatesAt,
   entranceSlamEvent,
   exitSlamEvent,
   fitsIn,
@@ -205,6 +206,42 @@ describe("the door slams", () => {
       // past it. Likewise the tail must already be past the entrance door.
       expect(atExitSlam.ladder.right).toBeLessThanOrEqual(atExitSlam.barn.right + 1e-9);
       expect(atEntranceSlam.ladder.left).toBeGreaterThanOrEqual(atEntranceSlam.barn.left - 1e-9);
+    }
+  });
+});
+
+describe("the doors as drawn", () => {
+  const FLASH = 0.35;
+
+  /** Every speed and ladder length the sliders reach, on a coarse grid. */
+  const GRID: LadderBarnSetup[] = [0.1, 0.3, 0.5, 0.65, 0.8, 0.95].flatMap((beta) =>
+    [2, 3.5, 4, 5, 6.5, 8].map((ladderLength) => ({ barnLength: 4, ladderLength, beta })),
+  );
+
+  it("are never shut across the ladder at any moment of the pass, in either frame", () => {
+    for (const setup of GRID) {
+      for (const frame of FRAMES) {
+        const half = sceneHalfWindow(setup, frame);
+        for (let index = 0; index <= 2000; index++) {
+          const time = -half + (2 * half * index) / 2000;
+          const { barn, ladder } = snapshotAt(setup, frame, time);
+          const crosses = (door: number): boolean => ladder.left < door - 1e-6 && ladder.right > door + 1e-6;
+          const doors = doorStatesAt(setup, frame, time, FLASH);
+          expect(doors.entranceClosed && crosses(barn.left)).toBe(false);
+          expect(doors.exitClosed && crosses(barn.right)).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("are shut at their own slams whenever the ladder fits, and never when it does not", () => {
+    for (const setup of GRID) {
+      const fits = fitsIn(setup, ObservationFrame.BARN);
+      for (const frame of FRAMES) {
+        const slams = slamTimes(setup, frame);
+        expect(doorStatesAt(setup, frame, slams.entrance, FLASH).entranceClosed).toBe(fits);
+        expect(doorStatesAt(setup, frame, slams.exit, FLASH).exitClosed).toBe(fits);
+      }
     }
   });
 });

@@ -20,11 +20,11 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, GridBox, HBox, HSeparator, Node, Path, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { Animation, Easing } from "scenerystack/twixt";
 import { Utterance } from "scenerystack/utterance-queue";
 import {
   axisProjections,
   HyperbolaBranch,
+  hyperbolaRapidityLimit,
   hyperbolaSamples,
   intervalSquared,
   Separation,
@@ -49,10 +49,8 @@ import type { SpecialRelativityPreferencesModel } from "../../preferences/Specia
 import SpecialRelativityColors from "../../SpecialRelativityColors.js";
 import { DIAGRAM, FONTS, SCREEN_VIEW_MARGIN } from "../../SpecialRelativityConstants.js";
 import { EventOrder, type SpacetimeDiagramModel } from "../model/SpacetimeDiagramModel.js";
+import { BoostAnimator } from "./BoostAnimator.js";
 import { SpacetimeDiagramScreenSummaryContent } from "./SpacetimeDiagramScreenSummaryContent.js";
-
-/** Seconds a "boost to …" animation takes. */
-const BOOST_ANIMATION_DURATION = 1.1;
 
 /** Where the diagram sits, chosen to leave room for the control column. */
 const DIAGRAM_LEFT = 74;
@@ -141,7 +139,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
           plot.setDataSet(
             hyperbolaSamples(
               s2,
-              DIAGRAM.HYPERBOLA_MAX_RAPIDITY,
+              hyperbolaRapidityLimit(s2, DIAGRAM.HALF_EXTENT, DIAGRAM.HYPERBOLA_RAPIDITY_CAP),
               DIAGRAM.HYPERBOLA_SAMPLES,
               index === 0 ? HyperbolaBranch.POSITIVE : HyperbolaBranch.NEGATIVE,
             ),
@@ -313,10 +311,15 @@ export class SpacetimeDiagramScreenView extends ScreenView {
         diagramStrings.timelikeStringProperty,
         diagramStrings.lightlikeStringProperty,
         diagramStrings.spacelikeStringProperty,
+        model.isNearlyLightlikeProperty,
+        diagramStrings.nearlyLightlikeStringProperty,
       ],
-      (separation, timelike, lightlike, spacelike) => {
+      (separation, timelike, lightlike, spacelike, isNearlyLightlike, nearlyLightlike) => {
         if (separation === Separation.TIMELIKE) {
           return timelike;
+        }
+        if (isNearlyLightlike) {
+          return nearlyLightlike;
         }
         return separation === Separation.LIGHTLIKE ? lightlike : spacelike;
       },
@@ -352,8 +355,23 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       maxWidth: PANEL_WIDTH,
     });
 
+    // A lightlike pair has neither a proper time nor a proper distance, so the row is
+    // hidden. Its space is kept, so the panel does not jump as an event is dragged.
+    const properSeparationRow = createReadoutRow(
+      properSeparationLabelTextProperty,
+      properSeparationValueTextProperty,
+      SpecialRelativityColors.hyperbolaColorProperty,
+      PANEL_WIDTH,
+    );
+    const hasProperSeparationProperty = new DerivedProperty(
+      [model.separationProperty],
+      (separation) => separation !== Separation.LIGHTLIKE,
+    );
+    properSeparationRow.visibleProperty = hasProperSeparationProperty;
+
     const readoutPanel = new SpecialRelativityPanel(
       new VBox({
+        excludeInvisibleChildrenFromBounds: false,
         align: "left",
         spacing: 4,
         children: [
@@ -395,12 +413,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
             SpecialRelativityColors.hyperbolaColorProperty,
             PANEL_WIDTH,
           ),
-          createReadoutRow(
-            properSeparationLabelTextProperty,
-            properSeparationValueTextProperty,
-            SpecialRelativityColors.hyperbolaColorProperty,
-            PANEL_WIDTH,
-          ),
+          properSeparationRow,
           createReadoutRow(diagramStrings.separationStringProperty, separationTextProperty, undefined, PANEL_WIDTH),
           createReadoutRow(
             diagramStrings.orderStringProperty,
@@ -424,26 +437,12 @@ export class SpacetimeDiagramScreenView extends ScreenView {
     });
 
     // ── The two boost buttons ─────────────────────────────────────────────────
-    // A matched pair, and deliberately shown as one: for any placement of A and B
-    // exactly one of them is available. "Boost to B" needs a timelike separation
-    // from the origin, "make them simultaneous" needs a spacelike separation
-    // between the events, and the greyed-out half is as much of the lesson as the
-    // live one — no change of frame reaches a spacelike-separated event, and none
-    // reorders a timelike pair.
-    let boostAnimation: Animation | null = null;
-    const animateBetaTo = (target: number | null): void => {
-      if (target === null) {
-        return;
-      }
-      boostAnimation?.stop();
-      boostAnimation = new Animation({
-        property: model.relativity.betaProperty,
-        to: target,
-        duration: BOOST_ANIMATION_DURATION,
-        easing: Easing.CUBIC_IN_OUT,
-      });
-      boostAnimation.start();
-    };
+    // A pair of related questions, not complements. "Boost to B" needs B to be timelike
+    // separated from the *origin*; "make them simultaneous" needs A and B to be
+    // spacelike separated from *each other*. Either, both or neither may be available,
+    // and a greyed-out button is as much of the lesson as a live one — no change of
+    // frame reaches a spacelike-separated event, and none reorders a timelike pair.
+    const boostAnimator = new BoostAnimator(model);
 
     const buttonTextWidth = PANEL_WIDTH / 2 - 28;
 
@@ -455,7 +454,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       listener: () => {
         const target = model.boostToBProperty.value;
         if (target !== null) {
-          animateBetaTo(target);
+          boostAnimator.animateTo(target);
           boostButton.addAccessibleContextResponse(
             StringUtils.fillIn(a11y.responses.boostedToBStringProperty.value, { beta: toFixed(target, 2) }),
           );
@@ -475,7 +474,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       listener: () => {
         const target = model.boostToSimultaneityProperty.value;
         if (target !== null) {
-          animateBetaTo(target);
+          boostAnimator.animateTo(target);
           simultaneityButton.addAccessibleContextResponse(
             StringUtils.fillIn(a11y.responses.boostedToSimultaneityStringProperty.value, { beta: toFixed(target, 2) }),
           );
@@ -563,8 +562,10 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
         this.interruptSubtreeInput();
-        boostAnimation?.stop();
+        boostAnimator.stop();
         model.reset();
+        // The model resets to the startup default; the preference may have moved since.
+        applyShadePreference(preferences.shadeLightConeProperty.value);
         this.reset();
       },
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
@@ -598,6 +599,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
     this.disposeEmitter.addListener(() => {
       model.eventOrderProperty.unlink(announceOrder);
       preferences.shadeLightConeProperty.unlink(applyShadePreference);
+      boostAnimator.dispose();
       hyperbolaMultilink.dispose();
       simultaneityMultilink.dispose();
       projectionMultilink.dispose();
@@ -606,6 +608,7 @@ export class SpacetimeDiagramScreenView extends ScreenView {
       aPrimedText.dispose();
       bPrimedText.dispose();
       intervalText.dispose();
+      hasProperSeparationProperty.dispose();
       properSeparationValueTextProperty.dispose();
       properSeparationLabelTextProperty.dispose();
       properSeparationText.dispose();

@@ -328,8 +328,13 @@ export class LengthContractionScreenView extends ScreenView {
         contractionStrings.slamsTogetherStringProperty,
         contractionStrings.exitSlamsFirstStringProperty,
         contractionStrings.entranceSlamsFirstStringProperty,
+        model.fitsInBarnFrameProperty,
+        contractionStrings.doorsHeldOpenStringProperty,
       ],
-      (gap, together, exitFirst, entranceFirst) => {
+      (gap, together, exitFirst, entranceFirst, doorsCanShut, heldOpen) => {
+        if (!doorsCanShut) {
+          return heldOpen;
+        }
         if (Math.abs(gap) < SLAM_ORDER_TOLERANCE) {
           return together;
         }
@@ -337,10 +342,19 @@ export class LengthContractionScreenView extends ScreenView {
       },
     );
 
+    const verdictTextProperty = new DerivedProperty(
+      [
+        model.fitsInBarnFrameProperty,
+        contractionStrings.verdictStringProperty,
+        contractionStrings.verdictTooLongStringProperty,
+      ],
+      (doorsCanShut, verdictText, tooLong) => (doorsCanShut ? verdictText : tooLong),
+    );
+
     // RichText rather than Text: this sentence is longer than the panel is wide,
     // and a Text would answer maxWidth by shrinking itself to unreadable rather
     // than by wrapping.
-    const verdict = new RichText(contractionStrings.verdictStringProperty, {
+    const verdict = new RichText(verdictTextProperty, {
       font: FONTS.READOUT,
       fill: SpecialRelativityColors.secondaryTextColorProperty,
       lineWrap: PANEL_WIDTH,
@@ -438,15 +452,21 @@ export class LengthContractionScreenView extends ScreenView {
     // on the same instant and nothing moves between them — which is what "both
     // doors are on one switch" means, and exactly what the ladder frame denies.
     const buttonTextWidth = PANEL_WIDTH / 2 - 26;
+
+    /** The response to a jump: when it landed and, if no door can shut, that too. */
+    const jumpResponse = (pattern: string): string => {
+      const jumped = StringUtils.fillIn(pattern, { time: toFixed(model.sceneTimeProperty.value, 2) });
+      return model.fitsInBarnFrameProperty.value
+        ? jumped
+        : `${jumped} ${contractionStrings.doorsHeldOpenStringProperty.value}`;
+    };
     const entranceSlamButton = createPushButton(contractionStrings.goToEntranceSlamStringProperty, {
       accessibleName: a11y.controls.goToEntranceSlamStringProperty,
       accessibleHelpText: a11y.controls.goToEntranceSlamHelpStringProperty,
       listener: () => {
         model.goToSlam("entrance");
         entranceSlamButton.addAccessibleContextResponse(
-          StringUtils.fillIn(a11y.responses.jumpedToEntranceSlamStringProperty.value, {
-            time: toFixed(model.sceneTimeProperty.value, 2),
-          }),
+          jumpResponse(a11y.responses.jumpedToEntranceSlamStringProperty.value),
         );
       },
       maxTextWidth: buttonTextWidth,
@@ -456,11 +476,7 @@ export class LengthContractionScreenView extends ScreenView {
       accessibleHelpText: a11y.controls.goToExitSlamHelpStringProperty,
       listener: () => {
         model.goToSlam("exit");
-        exitSlamButton.addAccessibleContextResponse(
-          StringUtils.fillIn(a11y.responses.jumpedToExitSlamStringProperty.value, {
-            time: toFixed(model.sceneTimeProperty.value, 2),
-          }),
-        );
+        exitSlamButton.addAccessibleContextResponse(jumpResponse(a11y.responses.jumpedToExitSlamStringProperty.value));
       },
       maxTextWidth: buttonTextWidth,
     });
@@ -584,6 +600,7 @@ export class LengthContractionScreenView extends ScreenView {
       slamGapText.dispose();
       fitsTextProperty.dispose();
       slamOrderTextProperty.dispose();
+      verdictTextProperty.dispose();
       frameHeadingTextProperty.dispose();
     });
   }

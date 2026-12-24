@@ -54,6 +54,7 @@
     "separation": "Séparation",
     "timelike": "De genre temps",
     "lightlike": "De genre lumière",
+    "nearlyLightlike": "≈ De genre lumière",
     "spacelike": "De genre espace",
     "interval": "Intervalle s²",
     "order": "Ordre",
@@ -80,6 +81,7 @@
     "sceneTime": "Horloge de ce référentiel",
     "slamGap": "Entre les fermetures",
     "slamsTogether": "Les deux portes claquent au même instant.",
+    "doorsHeldOpen": "Les portes restent ouvertes : en claquant, elles heurteraient l'échelle.",
     "exitSlamsFirst": "La porte de sortie claque en premier.",
     "entranceSlamsFirst": "La porte d'entrée claque en premier.",
     "goToEntranceSlam": "Fermeture entrée",
@@ -89,6 +91,7 @@
     "barnMeasure": "Grange {{value}} sl",
     "ladderMeasure": "Échelle {{value}} sl",
     "verdict": "Les deux fermetures sont séparées par un intervalle du genre espace : aucune des deux réponses n'est fausse.",
+    "verdictTooLong": "L'échelle est plus longue que la grange dans les deux référentiels.",
     "takeaway": "Une échelle, une grange, deux référentiels — et leur seul désaccord porte sur les événements qui ont lieu en même temps."
   },
   "twinParadox": {
@@ -116,6 +119,8 @@
     "showWavefronts": "Fronts d'onde",
     "showBeaming": "Lobe de focalisation",
     "approaching": "En approche : décalée vers le bleu",
+    "approachingRedshifted": "En approche, mais décalée vers le rouge",
+    "atRest": "Au repos : aucun décalage",
     "receding": "En éloignement : décalée vers le rouge",
     "transverse": "Transversale : décalée vers le rouge par γ seul",
     "outsideVisible": "hors de la bande visible",
@@ -152,6 +157,7 @@
         "interactionHint": "Déplacez un événement hors du cône de lumière, puis balayez la vitesse pour voir changer lequel se produit en premier."
       },
       "currentDetails": "L'événement A est en x {{ax}}, ct {{act}} secondes-lumière ; l'événement B est en x {{bx}}, ct {{bct}}. Leur séparation est {{separation}} avec un intervalle au carré de {{interval}}. À une vitesse relative de {{beta}} fois la vitesse de la lumière, {{order}}.",
+      "nearlyLightlike": "Presque de genre lumière",
       "controls": {
         "velocity": "Vitesse relative",
         "velocityHelp": "Vitesse du second référentiel, en fraction de la vitesse de la lumière. Ses axes se rapprochent du cône de lumière à mesure qu'elle augmente.",
@@ -234,7 +240,8 @@
         "controlArea": "La zone de commande comporte un curseur de vitesse de la source, un curseur de longueur d'onde émise, des cases pour les fronts d'onde, le lobe de concentration et le rayon lumineux, des commandes de temps et un bouton Tout réinitialiser.",
         "interactionHint": "Choisissez une vitesse de source élevée et regardez la couleur reçue parcourir le spectre au passage de la source, puis déplacez l'observateur et voyez ce parcours changer d'allure."
       },
-      "currentDetails": "La source se déplace à {{beta}} fois la vitesse de la lumière et émet {{emitted}} nanomètres. L'observateur reçoit {{observed}} nanomètres, soit un facteur Doppler de {{doppler}} et un éclat relatif de {{brightness}}.",
+      "currentDetails": "La source se déplace à {{beta}} fois la vitesse de la lumière et émet {{emitted}} nanomètres. Lumière reçue en ce moment : {{status}}.",
+      "measuredDetails": "L'observateur reçoit {{observed}} nanomètres, soit un facteur Doppler de {{doppler}} et un éclat relatif de {{brightness}}.",
       "controls": {
         "velocity": "Vitesse de la source",
         "velocityHelp": "Vitesse de la source lumineuse, en fraction de la vitesse de la lumière.",
@@ -254,6 +261,6 @@
     "showRapidity": "Afficher la rapidité",
     "showRapidityDescription": "Ajoute la rapidité η = artanh β à côté de la valeur de γ. La rapidité s'additionne lorsqu'on compose des transformations, ce que β ne fait pas.",
     "shadeLightCone": "Ombrer le cône de lumière par défaut",
-    "shadeLightConeDescription": "Démarre les écrans du diagramme d'espace-temps et du paradoxe des jumeaux avec le futur et le passé causals déjà ombrés."
+    "shadeLightConeDescription": "Démarre les écrans du diagramme d'espace-temps, de la contraction des longueurs et du paradoxe des jumeaux avec le futur et le passé causals déjà ombrés."
   }
 }

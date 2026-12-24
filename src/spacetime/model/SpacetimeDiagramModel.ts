@@ -32,7 +32,7 @@ import {
 import { SpacetimeEvent } from "../../common/model/SpacetimeEvent.js";
 import { SpecialRelativityModel } from "../../common/model/SpecialRelativityModel.js";
 import specialRelativityQueryParameters from "../../preferences/specialRelativityQueryParameters.js";
-import { DIAGRAM, LIGHTLIKE_TOLERANCE } from "../../SpecialRelativityConstants.js";
+import { DIAGRAM, LIGHTLIKE_INTERVAL_TOLERANCE, LIGHTLIKE_TOLERANCE } from "../../SpecialRelativityConstants.js";
 
 /** Which event the current frame says happened first. */
 export const EventOrder = {
@@ -80,6 +80,12 @@ export class SpacetimeDiagramModel implements TModel {
   /** Timelike, lightlike, or spacelike. Also frame-independent. */
   public readonly separationProperty: TReadOnlyProperty<Separation>;
 
+  /**
+   * Whether the pair reads as lightlike only because of the tolerance band, with an
+   * interval that visibly is not zero. The readouts then say "approximately".
+   */
+  public readonly isNearlyLightlikeProperty: TReadOnlyProperty<boolean>;
+
   /** Which event happens first *in the current moving frame*. This one is not invariant. */
   public readonly eventOrderProperty: TReadOnlyProperty<EventOrder>;
 
@@ -96,9 +102,9 @@ export class SpacetimeDiagramModel implements TModel {
   /**
    * β that makes A and B simultaneous, or null when no such frame exists — which
    * is precisely when the pair is *not* spacelike, i.e. when one of them could
-   * have caused the other. The exact complement of {@link boostToBProperty}, and
-   * deliberately presented as one: between the two buttons, every pair of events
-   * on this screen affords exactly one of them.
+   * have caused the other. Not the complement of {@link boostToBProperty}, which
+   * asks about B and the *origin* rather than about A and B: both may be available
+   * for a placement, or neither.
    */
   public readonly boostToSimultaneityProperty: TReadOnlyProperty<number | null>;
 
@@ -150,6 +156,12 @@ export class SpacetimeDiagramModel implements TModel {
     this.separationProperty = new DerivedProperty(
       [this.eventA.positionProperty, this.eventB.positionProperty],
       (a, b) => separationOf(a, b, LIGHTLIKE_TOLERANCE),
+    );
+
+    this.isNearlyLightlikeProperty = new DerivedProperty(
+      [this.separationProperty, this.intervalProperty],
+      (separation, interval) =>
+        separation === SeparationValues.LIGHTLIKE && Math.abs(interval) >= LIGHTLIKE_INTERVAL_TOLERANCE,
     );
 
     // The order verdict reads the same classification as the label above it, so
@@ -216,6 +228,7 @@ export class SpacetimeDiagramModel implements TModel {
     this.boostToBProperty.dispose();
     this.orderIsFrameDependentProperty.dispose();
     this.eventOrderProperty.dispose();
+    this.isNearlyLightlikeProperty.dispose();
     this.separationProperty.dispose();
     this.properSeparationProperty.dispose();
     this.intervalProperty.dispose();

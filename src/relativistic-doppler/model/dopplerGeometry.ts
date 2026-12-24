@@ -44,10 +44,30 @@ export const startPosition = (beta: number, halfTrack: number): number => (beta 
 export const sourcePositionAt = (time: number, beta: number, halfTrack: number): number =>
   startPosition(beta, halfTrack) + sanitizeBeta(beta) * time;
 
-/** How long one crossing of the track takes; Infinity for a stationary source. */
+/**
+ * How long one crossing of the track takes; Infinity for a stationary source.
+ * @internal Exported for unit tests; not part of the application API.
+ */
 export const traverseDuration = (beta: number, halfTrack: number): number => {
   const speed = Math.abs(sanitizeBeta(beta));
   return speed === 0 ? Number.POSITIVE_INFINITY : (2 * halfTrack) / speed;
+};
+
+/**
+ * How long a whole fly-by lasts: until the source has crossed the track *and* the
+ * observer has received the light it emitted `margin` past them. That light is still
+ * in transit when the source passes, so for an observer far off the track, or near its
+ * far end, it arrives well after the source has run off the end.
+ */
+export const flyByDuration = (beta: number, halfTrack: number, observer: Vector2, margin: number): number => {
+  const b = sanitizeBeta(beta);
+  if (b === 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  // Distance flown from the start of the track to `margin` beyond the observer.
+  const flown = halfTrack + Math.sign(b) * observer.x + margin;
+  const arrival = flown / Math.abs(b) + Math.hypot(margin, observer.y);
+  return Math.max(traverseDuration(b, halfTrack), arrival);
 };
 
 /**
@@ -77,7 +97,11 @@ export type ReceivedSignal = {
   readonly emissionTime: number;
   /** Distance that light travelled, in light-seconds. */
   readonly travelDistance: number;
-  /** Cosine of the angle between the source's velocity and the received ray. */
+  /**
+   * Cosine of the angle between the source's velocity and the received ray, whichever
+   * way the source flies. A source at rest has no velocity to measure from, and the
+   * +x direction stands in for it.
+   */
   readonly cosTheta: number;
   /** That angle itself, in radians, from 0 (head-on) through π/2 to π (receding). */
   readonly theta: number;
@@ -105,8 +129,11 @@ export const receivedSignal = (
   // The received ray runs from (emissionX, 0) to the observer; its component
   // along the +x axis is (x_obs − emissionX)/R. Using the signed β with this
   // signed cosine means one formula covers both directions of travel.
-  const cosTheta = Math.max(-1, Math.min(1, (observer.x - emissionX) / travelDistance));
-  const doppler = dopplerFactor(b, cosTheta);
+  const cosToXAxis = Math.max(-1, Math.min(1, (observer.x - emissionX) / travelDistance));
+  const doppler = dopplerFactor(b, cosToXAxis);
+
+  // The angle reported is from the *velocity*, which points along −x when β < 0.
+  const cosTheta = b < 0 ? -cosToXAxis : cosToXAxis;
 
   return {
     emissionX,
@@ -116,8 +143,44 @@ export const receivedSignal = (
     theta: Math.acos(cosTheta),
     doppler,
     observedWavelength: emittedWavelength / doppler,
-    relativeBrightness: bolometricBeaming(b, cosTheta),
+    relativeBrightness: bolometricBeaming(b, cosToXAxis),
   };
+};
+
+/** What the light arriving now says about the source's motion. */
+export const DopplerPhase = {
+  AT_REST: "atRest",
+  APPROACHING_BLUESHIFTED: "approachingBlueshifted",
+  /** Still approaching, but slowly enough along the ray that time dilation wins. */
+  APPROACHING_REDSHIFTED: "approachingRedshifted",
+  TRANSVERSE: "transverse",
+  RECEDING: "receding",
+} as const;
+
+export type DopplerPhase = (typeof DopplerPhase)[keyof typeof DopplerPhase];
+
+/**
+ * Classify a received signal. Approach or recession comes from the angle, and the
+ * direction of the shift from D: the two are separate questions, because D falls below
+ * 1 at cos θ = (1 − 1/γ)/β, before the source has stopped approaching.
+ *
+ * `transverseBand` is the half-width in cos θ of the band called transverse. It is cut
+ * back to that crossover at low speed, so the band never contains blueshifted light.
+ */
+export const dopplerPhase = (signal: ReceivedSignal, beta: number, transverseBand: number): DopplerPhase => {
+  const speed = Math.abs(sanitizeBeta(beta));
+  if (speed === 0) {
+    return DopplerPhase.AT_REST;
+  }
+  const crossover = (1 - 1 / gammaOf(speed)) / speed;
+  const band = Math.min(transverseBand, crossover);
+  if (signal.cosTheta < -band) {
+    return DopplerPhase.RECEDING;
+  }
+  if (signal.cosTheta <= band) {
+    return DopplerPhase.TRANSVERSE;
+  }
+  return signal.doppler >= 1 ? DopplerPhase.APPROACHING_BLUESHIFTED : DopplerPhase.APPROACHING_REDSHIFTED;
 };
 
 export type Wavefront = {
@@ -130,19 +193,25 @@ export type Wavefront = {
 /**
  * The expanding wavefronts visible at lab time `time`.
  *
+ * `restEmissionRate` is the source's own rate, in fronts per second of proper time.
+ * Its clock runs slow in the lab, so the fronts leave there at restEmissionRate/γ;
+ * with that factor the observer meets them at exactly D times the rest rate.
+ *
  * Derived from the emission schedule rather than accumulated in a list: front k
- * left at t = k/rate from wherever the source was then, and has been expanding at
+ * left at t = k·γ/restEmissionRate from wherever the source was then, and has been expanding at
  * c ever since. k runs negative too: the source was emitting before it reached the
- * track (see {@link startPosition}), so the field is already full at t = 0. Nothing is stored between frames, so nothing can drift, and
- * stepping the clock backwards works without a history buffer.
+ * track (see {@link startPosition}), so the field is already full at t = 0. Nothing is
+ * stored between frames, so nothing can drift, and stepping the clock backwards works
+ * without a history buffer.
  */
 export const wavefrontsAt = (
   time: number,
   beta: number,
   halfTrack: number,
-  emissionRate: number,
+  restEmissionRate: number,
   maxAge: number,
 ): Wavefront[] => {
+  const emissionRate = restEmissionRate / gammaOf(beta);
   const fronts: Wavefront[] = [];
   const newest = Math.floor(time * emissionRate);
   const oldest = Math.ceil((time - maxAge) * emissionRate);

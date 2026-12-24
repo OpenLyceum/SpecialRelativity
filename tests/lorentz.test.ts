@@ -23,6 +23,7 @@ import {
   boostMatrix,
   dopplerFactor,
   gammaOf,
+  hyperbolaRapidityLimit,
   hyperbolaSamples,
   intervalSquared,
   MAX_BETA,
@@ -253,6 +254,20 @@ describe("lines and curves", () => {
         expect(intervalSquared(point)).toBeCloseTo(s2, 8);
       }
     }
+  });
+
+  it("sweeps far enough to pass the event and leave the frame, however small s² is", () => {
+    const extent = 5;
+    for (const event of [new Vector2(4, 3.99), new Vector2(2, 1.95), new Vector2(1, 4), new Vector2(4.999, 5)]) {
+      const s2 = intervalSquared(event);
+      const points = hyperbolaSamples(s2, hyperbolaRapidityLimit(s2, extent, 10), 65);
+      const reachX = Math.max(...points.map((point) => point.x));
+      const reachCt = Math.max(...points.map((point) => point.y));
+      expect(reachX).toBeGreaterThan(event.x);
+      expect(reachCt).toBeGreaterThan(event.y);
+      expect(Math.min(reachX, reachCt)).toBeGreaterThan(extent);
+    }
+    expect(hyperbolaRapidityLimit(1e-12, extent, 10)).toBe(10);
   });
 
   it("returns nothing for the degenerate s² = 0 hyperbola", () => {

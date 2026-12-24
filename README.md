@@ -28,7 +28,7 @@ with
 - English, Spanish, and French localization via `StringManager`
 - Full keyboard access, screen-reader summaries, and default/projector colour profiles
 - Progressive Web App (installable, offline-capable)
-- 151 unit tests over the pure physics modules, plus a memory-leak suite
+- Unit tests over the pure physics modules and the screen models, plus a memory-leak suite
 
 ## Quick Start
 

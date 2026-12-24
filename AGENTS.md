@@ -60,16 +60,21 @@ None.
 
 ## Testing
 
-`npm test` — Vitest, `happy-dom`, `--expose-gc`. 184 tests across ten files.
+`npm test` — Vitest, `happy-dom`, `--expose-gc`.
 
 | Path | Purpose |
 |---|---|
 | `tests/lorentz.test.ts` | Kinematics: γ, boosts, invariance, causal structure, velocity addition, Doppler, aberration, beaming |
 | `tests/lightClockGeometry.test.ts` | Photon path, tick counts, and the independent "the photon travels at c" check |
-| `tests/ladderBarnGeometry.test.ts` | Contraction by γ, both frames' fitting verdicts re-derived by sweeping the drawn snapshots, the slams' spacelike separation and invariant interval, and the check that no door shuts through the ladder |
+| `tests/ladderBarnGeometry.test.ts` | Contraction by γ, both frames' fitting verdicts re-derived by sweeping the drawn snapshots, the slams' spacelike separation and invariant interval, and the check that no door is ever drawn shut through the ladder |
 | `tests/twinJourney.test.ts` | Proper times and the Earth-time accounting identity at the turn |
-| `tests/dopplerGeometry.test.ts` | The retarded solve, the three Doppler limits, wavefronts, the beaming lobe |
+| `tests/dopplerGeometry.test.ts` | The retarded solve, the three Doppler limits, the phase of the fly-by, wavefronts arriving at D times the rest rate, the beaming lobe |
 | `tests/SpacetimeDiagramModel.test.ts` | The lightlike band in light-seconds, and that the verdict, the order readout and the make-simultaneous button never disagree |
+| `tests/BoostAnimator.test.ts` | A boost gives way when β or an event is changed under it |
+| `tests/primedAxisLabels.test.ts` | The labelled end of each primed axis is on the frame, for every diagram window |
+| `tests/LengthContractionModel.test.ts` | The slam buttons, the doors held open, the wrapping scene clock |
+| `tests/RelativisticDopplerModel.test.ts` | Every observer sees recession before the restart; phases in both directions |
+| `tests/screenModelReset.test.ts` | Every settable Property of every screen model is restored by `reset()` |
 | `tests/LightClockModel.test.ts` | Changing β or the arm length restarts the run; tick counts never fall |
 | `tests/TwinParadoxModel.test.ts` | Playback clamping when the turn is dragged under a running clock |
 | `tests/TimeModel.test.ts` | The shared clock |
@@ -142,6 +147,14 @@ Query parameters: `?initialBeta=0.8`, `?showRapidity=true`, `?shadeLightCone=tru
   `LADDER_BARN`; both bounds are about the animation window, not the arithmetic.
 - **The Doppler screen uses the retarded emission event**, not the source's current position. That is
   what makes the transverse redshift come out at exactly γ — from wherever the observer is standing.
+- **`ReceivedSignal.cosTheta` is measured from the source's velocity**, not from +x, so pair it with |β|.
+  `dopplerPhase()` turns it and D into the one classification the status line and the summary share.
+- **`DOPPLER.EMISSION_RATE` is per second of the source's own time.** `wavefrontsAt` divides it by γ;
+  without that the picture shows the classical Doppler effect and no transverse shift.
+- **The Doppler fly-by outlasts the track** for some observers (`flyByDuration`), so the source can run
+  past its end. The source layer is clipped to the stage for that reason.
+- **A door is drawn shut only while its doorway is clear** (`doorStatesAt`), and never when L₀/γ > B.
+- **β changes from anything but `BoostAnimator` stop a running boost.** Do not animate β any other way.
 - **Beaming is D⁴** (bolometric flux). D³ and D² are also correct, for other measured quantities; the
   choice is documented in `lorentz.ts` and `doc/model.md`. Change it only together with the docs.
 

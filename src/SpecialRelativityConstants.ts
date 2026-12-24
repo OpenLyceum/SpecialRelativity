@@ -75,11 +75,12 @@ export const DIAGRAM = {
   HYPERBOLA_SAMPLES: 65,
 
   /**
-   * Rapidity range swept when sampling a hyperbola branch. artanh(0.99) ≈ 2.65,
-   * so ±3 draws each curve past the largest boost the sim allows; it then gets
-   * clipped to the frame rather than stopping short inside it.
+   * Largest rapidity ever swept when sampling a hyperbola branch. The limit is set
+   * per curve by `hyperbolaRapidityLimit`, because a curve with a small |s²| needs a
+   * larger rapidity to leave the frame; this only bounds it as |s²| → 0, and is
+   * enough for every curve whose vertex is more than 0.0005 ls from the origin.
    */
-  HYPERBOLA_MAX_RAPIDITY: 3,
+  HYPERBOLA_RAPIDITY_CAP: 10,
 
   /** Number of primed gridlines drawn on each side of each primed axis. */
   PRIMED_GRID_LINES: 4,
@@ -98,6 +99,12 @@ export const DIAGRAM = {
  * and far from it — see `separationOf` in `lorentz.ts`.
  */
 export const LIGHTLIKE_TOLERANCE = 0.1;
+
+/**
+ * Largest |s²|, in ls², that the readouts show as 0.00. A pair in the lightlike band
+ * with a larger |s²| is labelled as only approximately lightlike.
+ */
+export const LIGHTLIKE_INTERVAL_TOLERANCE = 0.005;
 
 /** Draggable spacetime-event markers. */
 export const EVENT = {
@@ -242,8 +249,11 @@ export const DOPPLER = {
   MAX_WAVELENGTH_NM: 700,
   DEFAULT_WAVELENGTH_NM: 550,
 
-  /** Wavefronts emitted per second of lab time. */
-  EMISSION_RATE: 1.2,
+  /**
+   * Wavefronts emitted per second of the *source's own* time. The lab sees them leave
+   * γ times less often, so the rate is high enough to keep a few on screen at β = 0.99.
+   */
+  EMISSION_RATE: 2.4,
 
   /** Fronts older than this many seconds are retired. */
   MAX_FRONT_AGE: 9,
@@ -253,6 +263,19 @@ export const DOPPLER = {
 
   /** Half-length of the source's track, in light-seconds. */
   TRACK_HALF_LENGTH: 7,
+
+  /**
+   * How far past the observer the source must have been when it emitted the light now
+   * arriving before the fly-by may restart, in light-seconds. It guarantees that every
+   * observer position sees the transverse moment and some of the recession.
+   */
+  RESTART_MARGIN: 2,
+
+  /**
+   * Half-width of the band of cos θ that counts as "transverse". Narrower at low
+   * speed: see `dopplerPhase`.
+   */
+  TRANSVERSE_BAND: 0.08,
 
   /**
    * Where the observer starts, in light-seconds: on the source's midpoint but
@@ -298,6 +321,7 @@ SpecialRelativityNamespace.register("SpecialRelativityConstants", {
   FONTS,
   DIAGRAM,
   LIGHTLIKE_TOLERANCE,
+  LIGHTLIKE_INTERVAL_TOLERANCE,
   EVENT,
   LIGHT_CLOCK,
   LADDER_BARN,

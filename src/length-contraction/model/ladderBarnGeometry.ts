@@ -157,6 +157,42 @@ export const slamTimes = (setup: LadderBarnSetup, frame: ObservationFrame): Slam
 export const isEntirelyInside = (snapshot: Snapshot): boolean =>
   snapshot.ladder.left >= snapshot.barn.left && snapshot.ladder.right <= snapshot.barn.right;
 
+/** Which doors are drawn shut at some instant. */
+export type DoorStates = {
+  readonly entranceClosed: boolean;
+  readonly exitClosed: boolean;
+};
+
+/** Rounding slack, in light-seconds, when a ladder end is level with a doorway. */
+const DOORWAY_TOLERANCE = 1e-9;
+
+/**
+ * Which doors are drawn shut at `time` on `frame`'s clock, each for up to
+ * `flashHalfWidth` either side of its slam.
+ *
+ * A slam is an instant, so the window is a drawing convention, and it is cut short
+ * wherever the ladder is in the doorway: the entrance is drawn shut only once the tail
+ * is through it, and the exit only until the nose reaches it. When the ladder does not
+ * fit in the barn frame it is in both doorways at the slams themselves — one pair of
+ * events, so in every frame — and the doors are never drawn shut.
+ */
+export const doorStatesAt = (
+  setup: LadderBarnSetup,
+  frame: ObservationFrame,
+  time: number,
+  flashHalfWidth: number,
+): DoorStates => {
+  if (!fitsIn(setup, ObservationFrame.BARN)) {
+    return { entranceClosed: false, exitClosed: false };
+  }
+  const slams = slamTimes(setup, frame);
+  const { barn, ladder } = snapshotAt(setup, frame, time);
+  return {
+    entranceClosed: Math.abs(time - slams.entrance) <= flashHalfWidth && ladder.left >= barn.left - DOORWAY_TOLERANCE,
+    exitClosed: Math.abs(time - slams.exit) <= flashHalfWidth && ladder.right <= barn.right + DOORWAY_TOLERANCE,
+  };
+};
+
 /**
  * Whether the ladder ever fits between the doors, as `frame` measures things.
  *

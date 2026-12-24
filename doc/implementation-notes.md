@@ -136,7 +136,10 @@ mouse would never see them:
 - `LIGHTLIKE_TOLERANCE` (0.1 ls) — the band ||Δx| − |Δct|| ≤ tolerance around the light cone that
   reads as "lightlike". It is in light-seconds, not s², so its width on the diagram does not depend on
   how far apart the events are; the Spacetime Diagram model derives the order verdict, the
-  "simultaneous" readout and the make-simultaneous button from this one classification;
+  "simultaneous" readout and the make-simultaneous button from this one classification. Inside the
+  band s² need not be small, so the proper time/distance row is hidden and the separation is labelled
+  approximate. Events are not snapped onto the cone: a keyboard step is smaller than the band, so a
+  snapped event could never be stepped off it;
 - `SIMULTANEITY_TOLERANCE` (0.02 ls) in `SpacetimeDiagramModel` — the band of Δct′ that reads as
   "simultaneous".
 
@@ -200,7 +203,8 @@ all five `Screen`s, which forward it to their `ScreenView`. `?initialBeta` seeds
 
 `shadeLightCone` is a *default*, not a live binding: the preference is `lazyLink`ed into the model
 property, so opening the Preferences dialog and changing nothing cannot overwrite a choice already
-made with the on-screen checkbox.
+made with the on-screen checkbox. Reset All returns the checkbox to the *preference*, not to the
+query parameter the model starts from.
 
 ### Deviations from the original plan, and why
 
@@ -254,9 +258,7 @@ at `src/` root, as required.
 ## Testing
 
 `npm test` runs Vitest over `tests/`, environment `happy-dom`, with `--expose-gc` for the memory-leak
-suite: eight files (`tests/lorentz.test.ts`, `tests/lightClockGeometry.test.ts`,
-`tests/ladderBarnGeometry.test.ts`, `tests/twinJourney.test.ts`, `tests/TwinParadoxModel.test.ts`,
-`tests/dopplerGeometry.test.ts`, `tests/TimeModel.test.ts`, `tests/memory-leak.test.ts`).
+suite. `AGENTS.md` lists the files and what each one covers.
 
 The house style is three layers per physics module:
 

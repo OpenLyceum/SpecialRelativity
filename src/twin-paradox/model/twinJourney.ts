@@ -105,6 +105,12 @@ export type LightSignal = {
 const MAX_SIGNALS = 200;
 
 /**
+ * Slack, in seconds, when deciding whether a pulse makes it by the reunion. A pulse due
+ * exactly then can be rounded to just after it and would otherwise not be counted.
+ */
+const REUNION_TOLERANCE = 1e-9;
+
+/**
  * Pulses the stay-at-home twin sends out, one every `interval` of *their own*
  * time, and where each one catches the traveller.
  *
@@ -133,7 +139,7 @@ export const earthSignals = (turnaround: Vector2, interval: number): LightSignal
 
   for (let index = 1; index <= MAX_SIGNALS; index++) {
     const emitTime = index * interval;
-    if (emitTime > reunion) {
+    if (emitTime > reunion + REUNION_TOLERANCE) {
       break;
     }
 
@@ -144,12 +150,12 @@ export const earthSignals = (turnaround: Vector2, interval: number): LightSignal
     const chase = emitTime / (1 - speed);
     const receiveTime = chase <= turnTime ? chase : (emitTime + 2 * speed * turnTime) / (1 + speed);
 
-    if (receiveTime > reunion) {
+    if (receiveTime > reunion + REUNION_TOLERANCE) {
       break;
     }
     signals.push({
-      emit: new Vector2(0, emitTime),
-      receive: travellerAt(turnaround, receiveTime).position,
+      emit: new Vector2(0, Math.min(emitTime, reunion)),
+      receive: travellerAt(turnaround, Math.min(receiveTime, reunion)).position,
     });
   }
   return signals;
@@ -171,18 +177,19 @@ export const travellerSignals = (turnaround: Vector2, interval: number): LightSi
 
   const gamma = gammaOf(outboundBeta(turnaround));
   const totalProperTime = travellerProperTime(turnaround);
+  const reunion = reunionTime(turnaround);
   const signals: LightSignal[] = [];
 
   for (let index = 1; index <= MAX_SIGNALS; index++) {
     const properTime = index * interval;
-    if (properTime > totalProperTime) {
+    if (properTime > totalProperTime + REUNION_TOLERANCE) {
       break;
     }
-    const emitTime = properTime * gamma;
+    const emitTime = Math.min(properTime * gamma, reunion);
     const emit = travellerAt(turnaround, emitTime).position;
     signals.push({
       emit,
-      receive: new Vector2(0, emitTime + Math.abs(emit.x)),
+      receive: new Vector2(0, Math.min(emitTime + Math.abs(emit.x), reunion)),
     });
   }
   return signals;
