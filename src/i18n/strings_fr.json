@@ -16,6 +16,7 @@
     "degrees": "{{value}}°"
   },
   "common": {
+    "stepBackward": "Reculer d'un pas",
     "velocity": "Vitesse relative",
     "gamma": "Facteur de Lorentz γ",
     "rapidity": "Rapidité η",

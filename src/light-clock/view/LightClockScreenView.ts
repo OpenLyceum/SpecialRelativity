@@ -331,7 +331,10 @@ export class LightClockScreenView extends ScreenView {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
         includeStepBackwardButton: true,
         stepForwardButtonOptions: { listener: () => model.stepForward(1 / 60) },
-        stepBackwardButtonOptions: { listener: () => model.stepBackward(1 / 60) },
+        stepBackwardButtonOptions: {
+          accessibleName: commonStrings.stepBackwardStringProperty,
+          listener: () => model.stepBackward(1 / 60),
+        },
       },
       centerX: CLOCK_COLUMN_X,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,

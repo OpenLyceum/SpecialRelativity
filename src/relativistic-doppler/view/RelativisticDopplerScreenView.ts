@@ -402,7 +402,10 @@ export class RelativisticDopplerScreenView extends ScreenView {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
         includeStepBackwardButton: true,
         stepForwardButtonOptions: { listener: () => model.stepForward(1 / 30) },
-        stepBackwardButtonOptions: { listener: () => model.stepBackward(1 / 30) },
+        stepBackwardButtonOptions: {
+          accessibleName: commonStrings.stepBackwardStringProperty,
+          listener: () => model.stepBackward(1 / 30),
+        },
       },
       centerX: PLAY_AREA_CENTER.x,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
